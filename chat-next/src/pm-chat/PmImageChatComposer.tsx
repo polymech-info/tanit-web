@@ -594,6 +594,7 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
 
   useEffect(() => {
     if (chatEntriesSig(entries) === loadedEntriesSigRef.current) return;
+    if (entries.some((entry) => entry.streaming)) return;
     const t = setTimeout(() => {
       void persistChatSessionSnapshot(sessionId, usePmChatStore.getState().entries);
     }, 700);

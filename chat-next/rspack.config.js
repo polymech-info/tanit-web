@@ -70,8 +70,9 @@ class InlineEntryChunkPlugin {
 
 export default (env = {}, argv = {}) => {
   const isChrome = Boolean(env.chrome);
-  const isDev = argv.mode !== "production" && !isChrome;
-  const isEmbed = Boolean(env.embed) && !isChrome;
+  const isWeb = Boolean(env.web) && !isChrome;
+  const isDev = argv.mode !== "production" && !isChrome && !isWeb;
+  const isEmbed = Boolean(env.embed) && !isChrome && !isWeb;
   const bundleName = "chat.bundle.js";
   const htmlFile = isChrome ? "side-panel.html" : isEmbed ? "chat.html" : "index.html";
   const mode = isDev ? "development" : "production";
@@ -107,7 +108,7 @@ export default (env = {}, argv = {}) => {
     SSR: false,
     // chrome / webview / dev stay as today; `web` is for host apps (pm-pics) that
     // compile chat-next source with VITE_CHAT_HOST=web and registerWebChatTransport.
-    VITE_CHAT_HOST: isChrome ? "chrome" : isEmbed ? "webview" : "dev",
+    VITE_CHAT_HOST: isChrome ? "chrome" : isEmbed ? "webview" : isWeb ? "web" : "dev",
     VITE_HAS_AGENTFLOW: agentFlow ? "1" : "",
     VITE_HAS_SESSION_REPORT: sessionReport ? "1" : "",
   };
@@ -134,13 +135,15 @@ export default (env = {}, argv = {}) => {
         ? path.resolve(__dirname, "../../dist/extension/tanit-chrome")
         : isEmbed
           ? path.resolve(__dirname, "../../dist/bundles/chat")
-          : path.resolve(__dirname, "dist"),
+          : isWeb
+            ? path.resolve(__dirname, "dist-guest")
+            : path.resolve(__dirname, "dist"),
       filename: bundleName,
       chunkFilename: "chat.[name].js",
       // Embed prod serves from https://pm-chat.localhost/ — root publicPath keeps async chunks addressable.
       // Chrome extension pages need a root publicPath too. An empty one makes the
       // composer chunk (chat.<id>.js) load as a file URL and fail with ERR_FILE_NOT_FOUND.
-      publicPath: isChrome || isEmbed || isDev ? "/" : "",
+      publicPath: isChrome || isEmbed || isDev || isWeb ? "/" : "",
       // Chrome writes into the extension folder the tanit-chrome build already owns.
       clean: !isChrome,
     },

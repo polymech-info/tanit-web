@@ -190,18 +190,36 @@ export function applyAssistantDelta(
   return { entries, nextId, agentLiveRunsBySession: sessions };
 }
 
+function resolveCompleteText(run: AgentLiveRun | undefined, incoming: string): string {
+  const streamed = run?.text || "";
+  const prefix = run?.prefix || "";
+  if (!incoming) return streamed;
+  if (!streamed) {
+    return prefix && !incoming.startsWith(prefix) ? prefix + incoming : incoming;
+  }
+  if (incoming === streamed) return streamed;
+  if (prefix && streamed.startsWith(prefix)) {
+    const body = streamed.slice(prefix.length);
+    if (incoming === body) return streamed;
+    if (incoming.startsWith(prefix)) return incoming;
+    return prefix + incoming;
+  }
+  return incoming;
+}
+
 export function applyCompleteAssistantText(
   slice: AgentStreamSlice,
   o: AgentStreamPayload,
 ): Partial<AgentStreamSlice> | null {
   const runId = String(o.runId || "").trim();
   const chatSessionId = String(o.chatSessionId || "").trim();
-  const text = String(o.text || "");
+  const incoming = String(o.text || "");
   if (!runId || !chatSessionId) return null;
 
   const sessions = { ...slice.agentLiveRunsBySession };
   const runs = sessionRuns(sessions, chatSessionId);
   const run = runs[runId];
+  const text = resolveCompleteText(run, incoming);
   const isActive = chatSessionId === slice.activeSessionId;
   const newSessions = pruneAgentLiveRun(sessions, chatSessionId, runId);
 

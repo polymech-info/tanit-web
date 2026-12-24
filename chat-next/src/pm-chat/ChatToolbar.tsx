@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Select, type SelectOption } from "@pm/shared/components/Select";
 import { pixlwizSessionState, type PixlwizAuthPayload } from "@pm/shared/web/hostBridge";
 import { getColorSchemeDark, subscribeColorScheme, toggleColorScheme } from "@pm/shared/theme/colorScheme";
+import { copyTextToClipboard } from "./textUtils";
 import { getChromeHostLink, getChromeResuming, isChromeChatHost, subscribeChromeHostLink } from "./chatHost";
 import { hasWebProviderHost, postHost } from "./hostBridge";
 import { t } from "./i18n.js";
@@ -349,7 +350,7 @@ function ChatToolbarIconActions({ compact }: { compact: boolean }) {
 
   const copyTranscript = useCallback(() => {
     if (!entries.length) return;
-    void navigator.clipboard.writeText(buildTranscriptMarkdown(entries)).then(() => {
+    void copyTextToClipboard(buildTranscriptMarkdown(entries)).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     }, () => {});

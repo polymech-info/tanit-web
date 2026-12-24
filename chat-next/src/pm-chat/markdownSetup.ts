@@ -98,6 +98,7 @@ const MEDIA_EXT_AT_END = new RegExp(`\\.(?:${MEDIA_EXT})$`, "i");
  */
 const LOCAL_PATH_REGEX = new RegExp(
   [
+    `/(?:[^/\\s<>"|]+/)+[^/\\s<>"|]+`,
     `[A-Za-z]:[\\\\/][^\\n<>"|]{0,240}?\\.(?:${MEDIA_EXT})`,
     `[A-Za-z]:[\\\\/][^\\s<>"{}|\\\\]+(?:[\\\\/][^\\s<>"{}|\\\\]*)*`,
     `[\\w][\\w .!'\\[\\]()-]{2,180}?\\.(?:${MEDIA_EXT})`,
@@ -138,7 +139,7 @@ function linkifyInlineCodeFiles(root: Element, folderHint?: string): number {
     if (!raw || /[\r\n]/.test(raw) || raw.length > 300) continue;
     if (raw.includes("\uFFFD")) continue;
     if (raw.includes("*") || raw.includes("--") || /^(https?:|mailto:)/i.test(raw)) continue;
-    const isPath = /^[A-Za-z]:[\\/]/.test(raw);
+    const isPath = /^[A-Za-z]:[\\/]/.test(raw) || raw.startsWith("/");
     if (!isPath && !MEDIA_EXT_AT_END.test(raw)) continue;
     code.textContent = "";
     code.appendChild(makeLocalPathAnchor(raw, folderHint));
@@ -184,7 +185,9 @@ function linkifyLocalPathsInDom(root: Element, folderHint?: string): void {
     let m: RegExpExecArray | null;
     while ((m = LOCAL_PATH_REGEX.exec(text)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-      if (m[0].includes("\uFFFD")) {
+      const prev = m.index > 0 ? text[m.index - 1] : "";
+      const unixInUrl = m[0].startsWith("/") && (prev === ":" || /[A-Za-z0-9]/.test(prev));
+      if (m[0].includes("\uFFFD") || unixInUrl) {
         frag.appendChild(document.createTextNode(m[0]));
       } else {
         frag.appendChild(makeLocalPathAnchor(m[0], folderHint));
@@ -195,9 +198,18 @@ function linkifyLocalPathsInDom(root: Element, folderHint?: string): void {
     if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
     textNode.parentNode?.replaceChild(frag, textNode);
   }
-  if (linkCount > 0) {
+  if (linkCount > 0 && typeof localStorage !== "undefined" && localStorage.getItem("pm-chat-debug") === "1") {
     console.log(`[pm-chat] linkifyLocalPathsInDom: created ${linkCount} path link(s) in`, root);
   }
+}
+
+/** Linkify paths in an HTML string so the first paint already has the anchors. */
+export function linkifyLocalPathsInHtml(html: string, folderHint?: string): string {
+  if (!html || typeof document === "undefined") return html;
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  linkifyLocalPathsInDom(root, folderHint);
+  return root.innerHTML;
 }
 
 export function ensureMarkdownConfigured(): void {

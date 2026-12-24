@@ -2,7 +2,7 @@
  * Split assistant markdown into HTML chunks and mermaid fences so diagrams
  * can live as stable React children (not wiped by dangerouslySetInnerHTML).
  */
-import { ensureMarkdownConfigured, stripAssistantRunPrefix } from "./markdownSetup";
+import { ensureMarkdownConfigured, linkifyLocalPathsInHtml, stripAssistantRunPrefix } from "./markdownSetup";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
@@ -13,15 +13,15 @@ export type AssistantMdSegment =
 const MERMAID_FENCE_RE = /```(mermaid|mmd)[ \t]*\r?\n([\s\S]*?)```/gi;
 const MERMAID_OPEN_RE = /```(mermaid|mmd)[ \t]*\r?\n([\s\S]*)$/i;
 
-function renderMdHtml(body: string): string {
+function renderMdHtml(body: string, folderHint?: string): string {
   ensureMarkdownConfigured();
   if (!body) return "";
   const raw = marked.parse(body) as string;
-  return DOMPurify.sanitize(raw);
+  return linkifyLocalPathsInHtml(DOMPurify.sanitize(raw), folderHint);
 }
 
 /** Parse assistant text into interleaved HTML / mermaid segments. */
-export function splitAssistantMarkdownSegments(text: string): AssistantMdSegment[] {
+export function splitAssistantMarkdownSegments(text: string, folderHint?: string): AssistantMdSegment[] {
   const { body } = stripAssistantRunPrefix(text);
   if (!body) return [];
 
@@ -33,7 +33,7 @@ export function splitAssistantMarkdownSegments(text: string): AssistantMdSegment
   let m: RegExpExecArray | null;
   while ((m = MERMAID_FENCE_RE.exec(body)) !== null) {
     if (m.index > last) {
-      const html = renderMdHtml(body.slice(last, m.index));
+      const html = renderMdHtml(body.slice(last, m.index), folderHint);
       if (html) segments.push({ type: "html", html });
     }
     const chart = (m[2] ?? "").trim();
@@ -54,10 +54,10 @@ export function splitAssistantMarkdownSegments(text: string): AssistantMdSegment
     if (open && open.index === 0) {
       // Streaming: fence opened but not closed yet — keep as plain code until complete.
       const chart = open[2] ?? "";
-      const html = renderMdHtml("```mermaid\n" + chart);
+      const html = renderMdHtml("```mermaid\n" + chart, folderHint);
       if (html) segments.push({ type: "html", html });
     } else {
-      const html = renderMdHtml(rest);
+      const html = renderMdHtml(rest, folderHint);
       if (html) segments.push({ type: "html", html });
     }
   }

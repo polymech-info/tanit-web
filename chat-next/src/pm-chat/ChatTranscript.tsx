@@ -631,7 +631,7 @@ function BubbleCopyButton({
   const payload = markdown?.trim() ? markdown : text;
   const onCopy = useCallback(() => {
     if (!payload) return;
-    void navigator.clipboard.writeText(payload).then(
+    void copyTextToClipboard(payload).then(
       () => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
@@ -1215,7 +1215,7 @@ function ToolCallTree({ rows, live }: { rows: DisplayRow[]; live?: boolean }) {
   const clipped = acts.length > TOOL_TIMELINE_WINDOW;
   const liveActs = clipped ? acts.slice(acts.length - TOOL_TIMELINE_WINDOW) : acts;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = treeRef.current;
     if (el) linkifyLocalPathsInDom(el, folderHint);
   }, [linkifyKey, folderHint]);
@@ -1318,7 +1318,7 @@ function ShellOutputBubble({ entry }: { entry: ChatEntry }) {
   const handleCopy = (e: MouseEvent) => {
     e.stopPropagation();
     if (!cmd) return;
-    navigator.clipboard.writeText(cmd).then(() => {
+    void copyTextToClipboard(cmd).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
@@ -1427,7 +1427,7 @@ function ThinkingCollapsible({ entry }: { entry: ChatEntry }) {
   useLayoutEffect(() => {
     if (!hasBody || userCollapsedRef.current) return;
     setOpen(true);
-  }, [hasBody, contentSig]);
+  }, [hasBody]);
 
   useLayoutEffect(() => {
     const el = bodyRef.current;
@@ -1558,18 +1558,18 @@ function TranscriptRow({
   // Re-run linkification on the whole bubble whenever content changes
   // (covers both assistant markdown and embedded tool-call <pre> blocks)
   const linkifyKey = e.text || "";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = bubbleRef.current;
-    if (!el) return;
+    if (!el || e.streaming) return;
     linkifyLocalPathsInDom(el, folderHint);
-  }, [linkifyKey, e.id, e.role, folderHint]);
+  }, [linkifyKey, e.id, e.role, e.streaming, folderHint]);
 
   useLayoutEffect(() => {
     const el = bubbleRef.current;
-    if (!el || e.role !== "assistant") return;
+    if (!el || e.role !== "assistant" || e.streaming) return;
     void highlightMarkdownCodeBlocks(el);
     addCodeBlockActions(el);
-  }, [e.id, e.role, linkifyKey]);
+  }, [e.id, e.role, e.streaming, linkifyKey]);
 
   useEffect(() => {
     const el = bubbleRef.current;
@@ -1693,6 +1693,8 @@ function TranscriptRow({
         ) : null}
         <AssistantMarkdownBody
           text={rawText}
+          streaming={e.streaming}
+          folderHint={folderHint}
           className={
             "pm-body pm-md" +
             (isAgentAnswer

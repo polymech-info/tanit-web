@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunk_polymech_chat_next=self.rspackChunk_polymech_chat_next||[]).push([[5889],{8488(e,c,t){var h=t(9221);t(1400),t.d(c,{createArchitectureServices:()=>h.S})}}]);

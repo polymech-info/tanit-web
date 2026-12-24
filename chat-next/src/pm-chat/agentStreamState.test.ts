@@ -113,6 +113,44 @@ describe("agentStreamState", () => {
     assert.equal(patch?.agentLiveRunsBySession?.["chat-a"], undefined);
   });
 
+  it("keeps the streamed prefix when completion text is the body only", () => {
+    const slice = baseSlice({
+      entries: [{ id: 3, role: "assistant", text: "[agent] Hello", streaming: true, agentRunId: "run-1" }],
+      nextId: 4,
+      agentLiveRunsBySession: {
+        "chat-a": {
+          "run-1": { entryId: 3, lastSeq: 1, prefix: "[agent] ", text: "[agent] Hello", streaming: true },
+        },
+      },
+    });
+    const patch = applyCompleteAssistantText(slice, {
+      runId: "run-1",
+      chatSessionId: "chat-a",
+      text: "Hello",
+    });
+    assert.equal(patch?.entries?.[0]?.text, "[agent] Hello");
+    assert.equal(patch?.entries?.[0]?.streaming, false);
+  });
+
+  it("keeps streamed text when completion text is empty", () => {
+    const slice = baseSlice({
+      entries: [{ id: 3, role: "assistant", text: "[agent] Hello", streaming: true, agentRunId: "run-1" }],
+      nextId: 4,
+      agentLiveRunsBySession: {
+        "chat-a": {
+          "run-1": { entryId: 3, lastSeq: 1, prefix: "[agent] ", text: "[agent] Hello", streaming: true },
+        },
+      },
+    });
+    const patch = applyCompleteAssistantText(slice, {
+      runId: "run-1",
+      chatSessionId: "chat-a",
+      text: "",
+    });
+    assert.equal(patch?.entries?.[0]?.text, "[agent] Hello");
+    assert.equal(patch?.entries?.[0]?.streaming, false);
+  });
+
   it("appends a row for buffered completion", () => {
     const slice = baseSlice({ nextId: 10 });
     const patch = applyCompleteAssistantText(slice, {

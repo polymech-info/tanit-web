@@ -8,6 +8,7 @@ import { installPolyMechHostApi } from "@pm/shared/web/hostBridge";
 import { installHostColorSchemeBridge } from "@pm/shared/theme/colorScheme";
 import { bootProbeMark, logBootProbe, logBootProbeReady } from "@pm/shared/web/bootProbe";
 import { attachChatHostNavigation } from "@/chat/hostNavigation";
+import { installPhoneGuestHost } from "@/pm-chat/phoneGuest";
 import { primeLaunchSrcPinsFromArgs, shouldStartFreshChatSessionFromArgs } from "@/pm-chat/launchContext";
 import { router } from "@/router";
 import { mergeEmbedFeatures, usePmChatStore } from "@/pm-chat/pmChatStore";
@@ -18,6 +19,7 @@ bootProbeMark("chat:module-top");
 installPolyMechHostApi();
 installHostColorSchemeBridge();
 attachChatHostNavigation();
+installPhoneGuestHost();
 {
   const bootLocale = getLocaleInfo(usePmChatStore.getState().locale);
   document.documentElement.lang = bootLocale.locale;

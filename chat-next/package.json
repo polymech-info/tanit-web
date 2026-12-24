@@ -10,6 +10,7 @@
     "dev:embed": "rspack dev --mode development --env embed",
     "build": "tsc --noEmit && rspack build --mode production",
     "build:embed": "rspack build --mode production --env embed",
+    "build:web": "rspack build --mode production --env web",
     "build:chrome": "rspack build --mode production --env chrome",
     "build:all": "npm run build && npm run build:embed",
     "watch": "rspack build --mode development --watch",
