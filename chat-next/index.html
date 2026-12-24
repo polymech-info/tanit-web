@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat</title>
+    <script>
+      (function () {
+        try {
+          var seeded = document.documentElement.getAttribute("data-theme");
+          if (seeded === "dark" || seeded === "light") return;
+          var q = new URLSearchParams(location.search).get("theme");
+          if (q === "dark" || q === "light") {
+            document.documentElement.classList.toggle("dark", q === "dark");
+            document.documentElement.setAttribute("data-theme", q);
+            return;
+          }
+          if (window.chrome && window.chrome.webview) {
+            var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.classList.toggle("dark", dark);
+            document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+            return;
+          }
+          var k = "pm-chat-next.theme";
+          var v = localStorage.getItem(k);
+          var dark =
+            v === "dark" ? true : v === "light" ? false : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) {}
+      })();
+    </script>
+    <!-- boot probe: runs before entry bundle; see apps/shared/web/bootProbe.ts -->
+    <script>
+      (function () {
+        var marks = [];
+        var longTasks = [];
+        var resources = [];
+        function mark(n) {
+          marks.push({ name: n, t: Math.round(performance.now()) });
+        }
+        function strip(u) {
+          return String(u || "").replace(/^https?:\/\/[^/]+/i, "");
+        }
+        mark("html-inline");
+        try {
+          if (typeof PerformanceObserver !== "undefined") {
+            var o = new PerformanceObserver(function (list) {
+              list.getEntries().forEach(function (e) {
+                if (e.entryType === "longtask") {
+                  longTasks.push({ startMs: Math.round(e.startTime), durMs: Math.round(e.duration) });
+                  return;
+                }
+                if (e.entryType !== "resource") return;
+                var n = e.name || "";
+                if (!/\.(js|css|html)(\?|$)/i.test(n) && n.indexOf("settings.") < 0 && n.indexOf("chat.") < 0)
+                  return;
+                var row = {
+                  name: strip(n),
+                  startMs: Math.round(e.startTime),
+                  fetchStartMs: Math.round(e.fetchStart),
+                  requestStartMs: Math.round(e.requestStart),
+                  responseStartMs: Math.round(e.responseStart),
+                  responseEndMs: Math.round(e.responseEnd),
+                  transferSize: e.transferSize || 0,
+                  encodedBodySize: e.encodedBodySize || 0,
+                  initiatorType: e.initiatorType || "",
+                };
+                resources.push(row);
+                if (/\.js(\?|$)/i.test(n) && !window.__pmBootFirstJs) {
+                  window.__pmBootFirstJs = 1;
+                  console.info("[boot-probe] first-js-resource " + JSON.stringify(row));
+                }
+              });
+            });
+            try {
+              o.observe({ type: "longtask", buffered: true });
+            } catch (e1) {}
+            try {
+              o.observe({ type: "resource", buffered: true });
+            } catch (e2) {}
+          }
+        } catch (e) {}
+        document.addEventListener("DOMContentLoaded", function () {
+          mark("domcontentloaded");
+          console.info(
+            "[boot-probe] domcontentloaded " + JSON.stringify({ sinceNavMs: Math.round(performance.now()), marks: marks.slice() }),
+          );
+        });
+        window.__pmBoot = { marks: marks, longTasks: longTasks, resources: resources, mark: mark };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

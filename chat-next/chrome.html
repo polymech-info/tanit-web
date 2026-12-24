@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tanit Chat</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #f3f3f3;
+        color: #333;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) body {
+          background: #1e1e1e;
+          color: #d4d4d4;
+        }
+      }
+      .pm-boot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-size: 13px;
+        opacity: 0.72;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="pm-boot" aria-live="polite">Loading chat…</div>
+    </div>
+  </body>
+</html>

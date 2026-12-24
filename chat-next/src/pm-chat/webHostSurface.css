@@ -1,0 +1,4 @@
+/**
+ * @deprecated Prefer `webHostStyles.css` — compiles full `pmChatApp.css` via Tailwind v4
+ * (theme + utilities, no preflight). Kept empty so old imports do not break.
+ */

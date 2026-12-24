@@ -1,0 +1,9 @@
+{
+  "name": "com.polymech.tanit.chrome",
+  "description": "Tanit Chrome DOM inspect bridge",
+  "path": "__HOST_EXE__",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://hophhmifpnfjlknfgofjpbpgmahkhmhh/"
+  ]
+}

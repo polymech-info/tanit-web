@@ -1,0 +1,40 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "composite": false,
+    "importHelpers": false,
+    "inlineSourceMap": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": ["node"],
+    "paths": {
+      "@pm/shared/*": ["../shared/*"],
+      "lexical": ["./node_modules/lexical"],
+      "@lexical/react": ["./node_modules/@lexical/react"],
+      "@lexical/react/*": ["./node_modules/@lexical/react/*"],
+      "@lexical/rich-text": ["./node_modules/@lexical/rich-text"],
+      "@lexical/utils": ["./node_modules/@lexical/utils"],
+      "@lexical/selection": ["./node_modules/@lexical/selection"],
+      "@lexical/text": ["./node_modules/@lexical/text"],
+      "preact": ["./node_modules/preact"],
+      "preact/*": ["./node_modules/preact/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "@/*": ["src/*"],
+      "@session-report-lib": ["../../scripts/_session-report-lib.mjs"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "../shared/**/*.ts", "../shared/**/*.tsx", "rspack.config.js", "../../dist/data/resize-templates.json", "../../dist/data/design-presets.json"],
+  "exclude": ["../shared/cac/**"]
+}

@@ -1,0 +1,47 @@
+{
+  "extends": "../chat-next/base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "composite": false,
+    "importHelpers": false,
+    "inlineSourceMap": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": ["node"],
+    "paths": {
+      "@pm/shared/*": ["../shared/*"],
+      "preact": ["./node_modules/preact"],
+      "preact/*": ["./node_modules/preact/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "lucide-react": ["./node_modules/lucide-react/dist/lucide-react.d.ts"],
+      "@pm/viewer/*": ["../viewer-next/src/*"],
+      "@/*": ["src/*"]
+    }
+  },
+  "include": [
+    "src/globals.d.ts",
+    "src/main.tsx",
+    "src/embed.tsx",
+    "src/lib/**/*.ts",
+    "src/settings/**/*.ts",
+    "src/settings/**/*.tsx",
+    "../shared/**/*.ts",
+    "../shared/**/*.tsx",
+    "../viewer-next/src/viewers/editor/MonacoTextEditor.tsx",
+    "rspack.config.js",
+    "../../dist/data/resize-templates.json",
+    "../../dist/data/design-presets.json"
+  ],
+  "exclude": ["src/router.tsx", "src/chat/**/*", "src/pm-chat/**/*"]
+}

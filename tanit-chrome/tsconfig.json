@@ -1,0 +1,28 @@
+{
+  "extends": "../chat-next/base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "composite": false,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": ["chrome", "node"],
+    "paths": {
+      "@pm/shared/*": ["../shared/*"],
+      "@/*": ["src/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../shared/inspect/**/*.ts"
+  ]
+}

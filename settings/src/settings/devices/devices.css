@@ -1,0 +1,271 @@
+.pm-devices-catalog {
+  overflow-y: auto;
+  padding: 0.625rem;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Keep the split and drive controls in one page scroll area. */
+.pm-devices-catalog > * {
+  flex-shrink: 0;
+}
+
+.pm-devices-catalog .pm-custom-tree,
+.pm-devices-catalog .pm-catalog-detail {
+  height: auto;
+  flex: 1 0 auto;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+.pm-devices-catalog .pm-custom-tree-scroll {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.pm-devices-catalog .pm-device-sights {
+  max-height: none;
+  overflow: clip;
+}
+
+.pm-devices-catalog .pm-grants-toolbar-hint,
+.pm-devices-catalog .pm-catalog-detail-desc,
+.pm-devices-catalog .pm-custom-check-field,
+.pm-devices-catalog .pm-custom-check-help,
+.pm-devices-catalog .pm-custom-help,
+.pm-devices-catalog .pm-device-card-link,
+.pm-devices-catalog .pm-device-segment-item,
+.pm-devices-catalog .pm-device-status-pill,
+.pm-devices-catalog .pm-device-drive-letter-label,
+.pm-devices-catalog .pm-device-drive-space-meta,
+.pm-devices-catalog .pm-device-sight-name,
+.pm-devices-catalog .pm-device-sight-meta,
+.pm-devices-catalog .pm-device-sights-label,
+.pm-devices-catalog .pm-grant-next,
+.pm-devices-catalog .btn,
+.pm-devices-catalog input,
+.pm-devices-catalog select,
+.pm-devices-catalog textarea {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pm-device-pair-qr {
+  justify-self: center;
+  width: min(100%, 224px, 32vh);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.pm-device-pair-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pm-device-pair-link {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  border: 1px solid var(--pm-color-border);
+  border-radius: 6px;
+  background: var(--pm-color-background);
+  padding: 0.45rem 0.6rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.pm-device-perm-grid {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+@media (min-width: 720px) {
+  .pm-device-perm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pm-device-perm-card.is-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.pm-device-perm-card {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--pm-color-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pm-color-background) 88%, var(--pm-color-pane));
+}
+
+.pm-device-card-link {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pm-color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pm-color-primary) 35%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pm-device-card-link:hover {
+  text-decoration-color: var(--pm-color-primary);
+}
+
+.pm-device-segment {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pm-color-border);
+  border-radius: 6px;
+  background: var(--pm-color-secondary);
+}
+
+.pm-device-segment-item {
+  height: 1.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-inline: 0.45rem;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--pm-color-muted-foreground) !important;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.pm-device-segment-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pm-device-segment-item:hover:not([data-state="on"]):not(:disabled) {
+  background: color-mix(in srgb, var(--pm-color-primary) 12%, transparent) !important;
+  color: var(--pm-color-foreground) !important;
+}
+
+.pm-device-segment-item[data-state="on"] {
+  background: var(--pm-color-primary) !important;
+  color: var(--pm-color-primary-foreground) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--pm-color-primary) 45%, transparent) !important;
+}
+
+.pm-device-folder-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--pm-color-border) 75%, transparent);
+}
+
+.pm-device-status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pm-device-status-pill.is-paired {
+  border: 1px solid color-mix(in srgb, #1f8a4c 35%, transparent);
+  background: color-mix(in srgb, #1f8a4c 12%, transparent);
+  color: #1f8a4c;
+}
+
+html.dark .pm-device-status-pill.is-paired {
+  color: #3dba6a;
+}
+
+.pm-device-status-pill.is-revoked {
+  border: 1px solid color-mix(in srgb, var(--pm-color-destructive) 30%, transparent);
+  background: color-mix(in srgb, var(--pm-color-destructive) 10%, transparent);
+  color: var(--pm-color-destructive);
+}
+
+.pm-devices-pair-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.pm-devices-pair-row .pm-custom-editor-search {
+  min-width: 10rem;
+  flex: 1 1 12rem;
+}
+
+.pm-device-drive-card {
+  margin: 0 0 0.5rem;
+}
+
+.pm-device-drive-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.pm-device-drive-head .pm-grants-toolbar-hint {
+  margin-top: 0.35rem;
+}
+
+.pm-device-drive-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.pm-device-drive-letter-label {
+  font-weight: 600;
+  color: var(--pm-color-muted-foreground);
+}
+
+.pm-device-drive-actions {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.pm-device-drive-space {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.pm-device-drive-space-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  color: var(--pm-color-muted-foreground);
+}
+
+.pm-device-drive-space-bar {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--pm-color-destructive) 55%, transparent);
+}
+
+.pm-device-drive-space-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--pm-color-muted-foreground) 45%, transparent);
+}

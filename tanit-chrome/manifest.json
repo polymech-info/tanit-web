@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Tanit Chat",
+  "description": "Ask about web pages, navigate tabs and fill forms from the Chrome side panel. Requires Tanit for Windows.",
+  "version": "0.0.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvG+DyGGHAVFysFmrbTg+S60fCkFqpSnEyYTuiscbyysZLRwr6rqSCAO7C4JMbMV31LPxUyiZ4pGeyaDe1bvaqpOFcI4f4jkW5P2O7aoJ6sSQGDMaF2yzrW7eYBYUVm7ZFqZpToch1p+7ZkRtzKM2CCrzaVchrGRMFSXuo1KZIL4vDHGF8aXiH1IFB0kGv+ONXr5ql1tR0unQPHCxzMoJCFUnuENZn4L08UNhd77kmjr1BxmFsDWKy+lOqBuvXmtClrOGxQXgu/ce9v+wjXJ18JLXgSgSqHKVVBmJVw/o3PcQquWuih+fMPfNpFllm0+a0NX+YpUlk/ZeRJuX3dMLIwIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Tanit Chat",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "side-panel.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "declarativeNetRequestWithHostAccess",
+    "nativeMessaging",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}

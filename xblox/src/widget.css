@@ -1,0 +1,147 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.xblox-widget {
+  --xblox-page-bg: var(--pm-cweb-bg, #121212);
+  --xblox-text: var(--pm-cweb-fg, hsl(0 0% 95%));
+  --xblox-muted: hsl(0 0% 65%);
+  --xblox-primary: hsl(193 76% 59%);
+  --xblox-soft-border: hsl(0 0% 100% / 0.08);
+  --xblox-row-bg: hsl(0 0% 7% / 0.34);
+  --xblox-button-bg: hsl(0 0% 15% / 0.48);
+  --xblox-button-border: hsl(193 76% 59% / 0.14);
+  --xblox-button-text: var(--xblox-text);
+  --xblox-panel-radius: 10px;
+  --xblox-button-radius: 7px;
+  height: 100%;
+  min-height: 320px;
+  overflow: auto;
+  background: var(--xblox-page-bg);
+  color: var(--xblox-text);
+  font-family: var(--pm-cweb-font-family, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif);
+  font-size: var(--pm-cweb-font-size, 14px);
+}
+
+.xblox-theme-light {
+  --xblox-page-bg: #F5F4F3;
+  --xblox-text: #0f172a;
+  --xblox-muted: #64748b;
+  --xblox-soft-border: hsl(215 25% 85%);
+  /*--xblox-row-bg: hsl(210 40% 98%);*/
+  --xblox-button-bg: hsl(210 40% 98%);
+  --xblox-button-border: hsl(215 25% 82%);
+}
+
+.xblox-widget-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--xblox-soft-border);
+  padding: 0.6rem 0.75rem;
+  color: var(--xblox-muted);
+  font-size: 0.8rem;
+}
+
+.xblox-widget-toolbar strong {
+  color: var(--xblox-text);
+  font-size: 0.92rem;
+}
+
+.xblox-widget-toolbar button {
+  margin-left: auto;
+  border: 1px solid var(--xblox-button-border);
+  border-radius: var(--xblox-button-radius);
+  background: var(--xblox-button-bg);
+  color: var(--xblox-button-text);
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+}
+
+.xblox-widget-context,
+.xblox-widget-node {
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: var(--xblox-panel-radius);
+  background: var(--xblox-row-bg);
+}
+
+.xblox-widget-context {
+  margin: 0.75rem;
+  padding: 0.65rem;
+  overflow: auto;
+}
+
+.xblox-widget-tree {
+  padding: 0.75rem;
+}
+
+.xblox-widget-node {
+  margin: 0.3rem 0;
+  padding: 0.38rem 0.5rem;
+}
+
+.xblox-widget-node summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.xblox-widget-kind {
+  color: var(--xblox-primary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.xblox-widget-title,
+.xblox-widget-muted {
+  margin-left: 0.5rem;
+}
+
+.xblox-widget-title {
+  color: var(--xblox-text);
+}
+
+.xblox-widget-muted,
+.xblox-widget-child-name,
+.xblox-widget-params dt {
+  color: var(--xblox-muted);
+}
+
+.xblox-widget-params {
+  margin: 0.45rem 0 0;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.xblox-widget-params div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.xblox-widget-params dt {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+.xblox-widget-params dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.xblox-widget-child-list {
+  margin-top: 0.5rem;
+  border-left: 1px solid var(--xblox-soft-border);
+  padding-left: 0.75rem;
+}
+
+.xblox-widget-child-name {
+  margin-bottom: 0.2rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

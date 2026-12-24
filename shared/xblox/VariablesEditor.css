@@ -1,0 +1,909 @@
+.xblox-variables-panel {
+  container-type: inline-size;
+  container-name: xblox-variables;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 8px;
+}
+
+.xblox-variables-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+}
+
+.xblox-variables-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.xblox-variables-body--split {
+  justify-content: flex-end;
+}
+
+.xblox-variables-body--split .xblox-variables-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.xblox-variables-body:not(.xblox-variables-body--split) .xblox-variables-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.xblox-variables-list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.xblox-variables-list--scrolling {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(193 76% 59% / 0.28) transparent;
+}
+
+.xblox-variables-list--scrolling::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.xblox-variables-list--scrolling::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.xblox-variables-list--scrolling::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: hsl(193 76% 59% / 0.24);
+}
+
+.xblox-variables-body > textarea {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.pm-custom-section.pm-custom-xblox-context {
+    display: block;
+    margin-top: 12px;
+    padding: 12px;
+    border-color: var(--xblox-soft-border, #e4e4e7);
+    background: #f8fafc;
+}
+
+.pm-custom-xblox-context {
+    --xblox-button-bg: #ffffff;
+  --xblox-button-border: #cbd5e1;
+  --xblox-button-radius: 8px;
+  --xblox-button-text: #0f172a;
+  --xblox-input-bg: #ffffff;
+  --xblox-muted: #71717a;
+  --xblox-primary: #7c3aed;
+  --xblox-soft-border: #e4e4e7;
+  --xblox-text: #0f172a;
+  display: grid;
+  gap: 10px;
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.pm-custom-xblox-context > .pm-custom-help {
+  margin: 0;
+}
+
+.pm-custom-xblox-context .xblox-root-scope-panel {
+  gap: 10px;
+}
+
+/* Settings embed: grow with content; outer editor pane scrolls. */
+.pm-custom-xblox-context .xblox-variables-panel {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.pm-custom-xblox-context .xblox-variables-body {
+  flex: 0 1 auto;
+  overflow: visible;
+}
+
+.pm-custom-xblox-context .xblox-variables-body--split {
+  justify-content: flex-start;
+}
+
+.pm-custom-xblox-context .xblox-variables-body--split .xblox-variables-list,
+.pm-custom-xblox-context .xblox-variables-body:not(.xblox-variables-body--split) .xblox-variables-list {
+  flex: 0 1 auto;
+  overflow: visible;
+  max-height: none;
+}
+
+.pm-custom-xblox-context .xblox-variables-desc-panel {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+  margin-top: 0;
+}
+
+.pm-custom-xblox-context .xblox-variables-desc-readout {
+  max-height: none;
+  overflow: visible;
+}
+
+.xblox-root-scope-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--xblox-soft-border, #d4d4d8);
+  padding-bottom: 8px;
+}
+
+.xblox-root-scope-head h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.xblox-variables-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xblox-variables-actions button,
+.xblox-variables-add,
+.xblox-variables-rawtoggle,
+.xblox-variables-jsonedit {
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: var(--xblox-button-radius, 8px);
+  background: var(--xblox-button-bg, #fff);
+  color: var(--xblox-button-text, #0f172a);
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xblox-variables-actions button:hover,
+.xblox-variables-add:hover,
+.xblox-variables-rawtoggle:hover,
+.xblox-variables-jsonedit:hover {
+  border-color: var(--xblox-text, #0f172a);
+}
+
+.xblox-variables-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid var(--xblox-soft-border, #e4e4e7);
+  padding: 8px 2px 10px;
+  cursor: pointer;
+}
+
+.xblox-variables-line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.xblox-variables-name {
+  flex: 0 1 5.25rem;
+  width: 5.25rem;
+  min-width: 3.25rem;
+  font-size: 13px;
+  padding: 5px 8px;
+}
+
+.xblox-variables-panel--params .xblox-variables-name {
+  flex: 0 1 8.5rem;
+  width: 8.5rem;
+  min-width: 5rem;
+  border: none;
+  background: transparent;
+  padding-left: 0;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.xblox-variables-kind {
+  flex: 0 0 auto;
+  width: auto !important;
+  font-size: 13px;
+  padding: 5px 6px;
+}
+
+.xblox-variables-inlineval {
+  flex: 1 1 0;
+  min-width: 2.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.xblox-variables-inlineval > *:not(input[type="checkbox"]) {
+  min-width: 0;
+  width: 100%;
+}
+
+.xblox-variables-bool,
+.xblox-variables-inlineval > input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 2px 0;
+  flex: 0 0 auto;
+  accent-color: var(--xblox-accent, #2563eb);
+}
+
+.xblox-variables-row-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* Tight panels (props / bottom): name + type + actions on row 1, value full-width on row 2. */
+@container xblox-variables (max-width: 28rem) {
+  .xblox-variables-line {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .xblox-variables-name {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 5rem;
+    order: 1;
+  }
+
+  .xblox-variables-kind {
+    order: 2;
+  }
+
+  .xblox-variables-row-actions {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .xblox-variables-inlineval {
+    flex: 1 1 100%;
+    order: 4;
+    min-width: 100%;
+    width: 100%;
+  }
+}
+
+.xblox-variables-row-actions .xblox-variables-jsonedit {
+  min-width: 3.4rem;
+}
+
+.xblox-variables-jsonmode {
+  display: inline-flex;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 999px;
+  background: var(--xblox-input-bg, #ffffff);
+  padding: 2px;
+}
+
+.xblox-variables-jsonmode-btn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-muted, #71717a);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.xblox-variables-jsonmode-btn--active {
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 12%, var(--xblox-input-bg, #fff));
+  color: var(--xblox-primary, #8b5cf6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xblox-primary, #8b5cf6) 25%, transparent);
+}
+
+.xblox-variables-jsonmode-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.xblox-variables-jsonedit--active {
+  border-color: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 45%, var(--xblox-button-border, #cbd5e1));
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 10%, var(--xblox-button-bg, #fff));
+  color: var(--xblox-primary, #8b5cf6);
+}
+
+.xblox-variables-jsonedit:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.xblox-variables-item--selected {
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 8%, transparent);
+}
+
+.xblox-variables-desc-preview {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--xblox-muted, #71717a);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xblox-variables-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 2px 2px;
+}
+
+.xblox-variables-public-badge {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, hsl(142 70% 45%) 14%, transparent);
+  color: hsl(142 55% 38%);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  text-transform: uppercase;
+}
+
+.xblox-variables-visibility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.xblox-variables-visibility-toggle {
+  display: inline-flex;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 999px;
+  background: var(--xblox-input-bg, #ffffff);
+  padding: 2px;
+}
+
+.xblox-variables-visibility-btn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-muted, #71717a);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.xblox-variables-visibility-btn--active {
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 12%, var(--xblox-input-bg, #fff));
+  color: var(--xblox-primary, #8b5cf6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xblox-primary, #8b5cf6) 25%, transparent);
+}
+
+.xblox-variables-visibility-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.xblox-variables-desc-panel {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  max-height: min(42%, 220px);
+  margin-top: auto;
+  overflow: hidden;
+  border-top: 1px solid var(--xblox-soft-border, #e4e4e7);
+  padding-top: 8px;
+  background: var(--xblox-panel-bg, var(--xblox-input-bg, #ffffff));
+  box-shadow: 0 -10px 18px hsl(0 0% 0% / 0.08);
+}
+
+.xblox-variables-desc-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--xblox-muted, #71717a);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.xblox-variables-desc-target {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 12%, transparent);
+  color: var(--xblox-primary, #8b5cf6);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 2px 7px;
+  text-transform: none;
+}
+
+.xblox-variables-desc-textarea {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  width: 100%;
+  overflow-y: auto;
+  resize: none;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--xblox-input-bg, #ffffff);
+  color: var(--xblox-text, hsl(0 0% 95%));
+  font: inherit;
+  line-height: 1.45;
+  padding: 8px 10px;
+}
+
+.xblox-variables-desc-textarea:focus {
+  outline: none;
+  border-color: var(--xblox-primary, #8b5cf6);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--xblox-primary, #8b5cf6) 35%, transparent);
+}
+
+.xblox-variables-desc-readout {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  width: 100%;
+  margin: 0;
+  overflow-y: auto;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--xblox-input-bg, #ffffff) 90%, var(--xblox-muted, #71717a));
+  color: var(--xblox-text, hsl(0 0% 95%));
+  font: inherit;
+  line-height: 1.45;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+}
+
+.xblox-variables-icon-btn {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: var(--xblox-button-radius, 8px);
+  background: var(--xblox-button-bg, #fff);
+  color: var(--xblox-muted, #71717a);
+  padding: 0;
+  cursor: pointer;
+}
+
+.xblox-variables-icon-btn:hover:not(:disabled) {
+  border-color: var(--xblox-text, #0f172a);
+  color: var(--xblox-text, hsl(0 0% 95%));
+}
+
+.xblox-variables-icon-btn--active {
+  border-color: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 45%, var(--xblox-button-border, #cbd5e1));
+  background: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 10%, var(--xblox-button-bg, #fff));
+  color: var(--xblox-primary, #8b5cf6);
+}
+
+.xblox-variables-icon-btn--public {
+  border-color: color-mix(in srgb, hsl(142 55% 38%) 45%, var(--xblox-button-border, #cbd5e1));
+  background: color-mix(in srgb, hsl(142 70% 45%) 12%, var(--xblox-button-bg, #fff));
+  color: hsl(142 55% 38%);
+}
+
+.xblox-variables-icon-btn--visibility:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.xblox-variables-icon-btn--delete:hover:not(:disabled) {
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.xblox-variables-inlineval > input:not([type="checkbox"]),
+.xblox-variables-inlineval > select,
+.xblox-variables-inlineval .pm-variable-field,
+.xblox-variables-inlineval .pm-variable-field > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.xblox-variables-jsonrow {
+  min-width: 0;
+}
+
+.xblox-variables-jsonrow .pm-variable-field {
+  width: 100%;
+}
+
+.xblox-variables-jsonrow textarea {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.xblox-variables-json {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--xblox-soft-border, #e4e4e7);
+  border-radius: 8px;
+  background: var(--xblox-input-bg, #f8fafc);
+}
+
+.xblox-variables-json--tree {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+  max-height: 450px;
+  overflow: hidden;
+}
+
+.xblox-variables-json--tree .json-tree-compact,
+.xblox-variables-json--tree .xblox-variables-json-tree {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 450px;
+  overflow: hidden;
+}
+
+.xblox-variables-json--tree .json-tree-compact-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+}
+
+.xblox-variables-json pre {
+  max-height: 220px;
+  margin: 0;
+  overflow: auto;
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.xblox-variables-json-invalid {
+  margin: 0 0 6px;
+  color: #b45309;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.xblox-variables-delete {
+  display: none;
+}
+
+.xblox-variables-rowerror,
+.xblox-root-scope-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.xblox-variables-row--invalid .xblox-variables-name,
+.xblox-variables-row--invalid .xblox-variables-inlineval .pm-variable-field > input,
+.xblox-variables-row--invalid .xblox-variables-jsonrow textarea {
+  border-color: #fca5a5 !important;
+}
+
+.xblox-root-scope-panel textarea {
+  min-height: 1.75rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  line-height: 1.35;
+}
+
+.xblox-variables-panel .pm-variable-field {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.xblox-variables-panel .pm-variable-field > input,
+.xblox-variables-panel .pm-variable-field > textarea {
+  width: 100%;
+  min-width: 0;
+  padding-right: 2rem !important;
+}
+
+.xblox-variables-panel .pm-variable-field .pm-variable-builder-trigger {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: flex;
+  width: 1.55rem;
+  min-width: 1.55rem;
+  height: calc(100% - 4px);
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-left: 1px solid transparent;
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: color-mix(in srgb, var(--xblox-input-bg, #fff) 72%, transparent);
+  color: color-mix(in srgb, var(--xblox-primary, #8b5cf6) 72%, var(--xblox-muted, #71717a));
+  opacity: 0.18;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.xblox-variables-panel .pm-variable-field:hover .pm-variable-builder-trigger,
+.xblox-variables-panel .pm-variable-field:focus-within .pm-variable-builder-trigger {
+  opacity: 1;
+}
+
+.xblox-variables-panel .pm-variable-field .pm-variable-builder-trigger:hover {
+  background: hsl(193 76% 59% / 0.13);
+  color: var(--xblox-primary, #8b5cf6);
+}
+
+.xblox-variables-panel .pm-variable-field--textarea .pm-variable-builder-trigger {
+  top: 2px;
+  height: 1.55rem;
+  transform: none;
+}
+
+.xblox-variables-panel .pm-variable-field--textarea > textarea + .pm-variable-builder-trigger {
+  top: 2px;
+}
+
+html.dark .pm-custom-section.pm-custom-xblox-context,
+html.dark .pm-custom-xblox-context {
+  --xblox-button-bg: #18181b;
+  --xblox-button-border: #3f3f46;
+  --xblox-button-text: #e4e4e7;
+  --xblox-input-bg: #1f1f1f;
+  --xblox-muted: #a1a1aa;
+  --xblox-primary: #a78bfa;
+  --xblox-soft-border: #3f3f46;
+  --xblox-text: #f3f4f6;
+  background: #1f1f1f;
+}
+
+html.dark .pm-custom-xblox-context .xblox-root-scope-head {
+  border-color: #3f3f46;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-actions button,
+html.dark .pm-custom-xblox-context .xblox-variables-add,
+html.dark .pm-custom-xblox-context .xblox-variables-rawtoggle,
+html.dark .pm-custom-xblox-context .xblox-variables-jsonedit {
+  border-color: #3f3f46;
+  background: #18181b;
+  color: #e4e4e7;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-item {
+  border-color: #27272a;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-jsonmode {
+  border-color: #3f3f46;
+  background: #18181b;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-jsonmode-btn {
+  color: #a1a1aa;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-jsonmode-btn--active {
+  background: color-mix(in srgb, var(--xblox-primary, #a78bfa) 12%, #18181b);
+  color: var(--xblox-primary, #a78bfa);
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-json {
+  border-color: #3f3f46;
+  background: #09090b;
+}
+
+html.dark .pm-custom-xblox-context .xblox-variables-json-invalid {
+  color: #fbbf24;
+}
+
+/* ── Picker mode (scope variable selection) ───────────────────────────── */
+
+.xblox-variables-panel--picker {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.xblox-variables-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.xblox-variables-picker-search {
+  width: 100%;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 0.4rem;
+  background: var(--xblox-input-bg, #ffffff);
+  color: var(--xblox-text, #0f172a);
+  padding: 0.45rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+.xblox-variables-picker-manager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.45rem;
+  align-items: center;
+}
+
+.xblox-variables-picker-manager-name {
+  width: 100%;
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: 0.4rem;
+  background: var(--xblox-input-bg, #ffffff);
+  color: var(--xblox-text, #0f172a);
+  padding: 0.42rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+.xblox-variables-picker-manager-add {
+  border: 1px solid var(--xblox-button-border, #cbd5e1);
+  border-radius: var(--xblox-button-radius, 8px);
+  background: var(--xblox-button-bg, #fff);
+  color: var(--xblox-button-text, #0f172a);
+  padding: 0.42rem 0.7rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.xblox-variables-picker-manager-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.74rem;
+  color: hsl(0 70% 50%);
+}
+
+.xblox-variables-picker-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+}
+
+.xblox-variables-picker-body--split {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.xblox-variables-picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  border: 1px solid var(--xblox-soft-border, #e2e8f0);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--xblox-row-bg, var(--xblox-input-bg, #ffffff)) 96%, transparent);
+  padding: 0.35rem;
+}
+
+.xblox-variables-picker-body--split .xblox-variables-picker-list {
+  max-width: 58%;
+}
+
+.xblox-variables-picker-group + .xblox-variables-picker-group {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--xblox-soft-border, #e2e8f0) 85%, transparent);
+}
+
+.xblox-variables-picker-group-label {
+  margin: 0 0 0.28rem;
+  padding: 0 0.35rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--xblox-muted, #64748b);
+}
+
+.xblox-variables-picker-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.42rem 0.5rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--xblox-text, #0f172a);
+  text-align: left;
+  cursor: pointer;
+}
+
+.xblox-variables-picker-choice:hover {
+  background: color-mix(in srgb, var(--xblox-primary, hsl(193 76% 59%)) 10%, transparent);
+}
+
+.xblox-variables-picker-choice--active {
+  background: color-mix(in srgb, var(--xblox-primary, hsl(193 76% 59%)) 16%, transparent);
+}
+
+.xblox-variables-picker-choice-name {
+  font-size: 0.8rem;
+  font-family: var(--pm-cweb-mono-font-family, "Cascadia Mono", Consolas, monospace);
+}
+
+.xblox-variables-picker-choice-desc {
+  font-size: 0.72rem;
+  color: var(--xblox-muted, #64748b);
+  line-height: 1.25;
+}
+
+.xblox-variables-picker-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 1px solid var(--xblox-soft-border, #e2e8f0);
+  border-radius: 0.45rem;
+  padding: 0.45rem;
+  background: color-mix(in srgb, var(--xblox-row-bg, var(--xblox-input-bg, #ffffff)) 96%, transparent);
+}
+
+.xblox-variables-picker-preview-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--xblox-muted, #64748b);
+}
+
+.xblox-variables-picker-preview-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  font-family: var(--pm-cweb-mono-font-family, "Cascadia Mono", Consolas, monospace);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.xblox-variables-picker-preview-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}

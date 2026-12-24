@@ -1,0 +1,278 @@
+{
+  "page": {
+    "id": "705db473-c75a-4051-922d-144b9f9f9ea3",
+    "title": "NodeHub - Visual Programming Language",
+    "slug": "nodehub",
+    "owner": "3bb4cfbf-318b-44d3-a9d3-35680e738421",
+    "parent": null,
+    "type": null,
+    "visible": true,
+    "is_public": true,
+    "tags": [
+      "SolidWorks",
+      "CAD automation",
+      "CLI",
+      "STEP export",
+      "BOM export",
+      "eDrawings",
+      "Node.js",
+      "Engineering tools",
+      "Batch conversion",
+      "Manufacturing"
+    ],
+    "created_at": "2026-03-16T18:59:58.713Z",
+    "updated_at": "2026-06-16T19:28:11.820Z",
+    "content": {
+      "pages": {
+        "page-705db473-c75a-4051-922d-144b9f9f9ea3": {
+          "id": "page-505e9711-9241-4709-b3f5-5d2109f9cf12",
+          "name": "PolyMech CAD Tools (pm-cad) — Command-Line SolidWorks Automation for Batch CAD Conversion, BOM Export & HTML Webviews",
+          "createdAt": 1773511418986,
+          "updatedAt": 1781638087817,
+          "containers": [
+            {
+              "id": "container-1781629962370-5tpjw60lx",
+              "type": "flex-container",
+              "rows": [
+                {
+                  "id": "row-1781629962370-8ad3wikwz",
+                  "columns": [
+                    {
+                      "width": 1,
+                      "unit": "fr"
+                    },
+                    {
+                      "width": 3,
+                      "unit": "fr"
+                    }
+                  ],
+                  "sizing": "constrained"
+                }
+              ],
+              "widgets": [
+                {
+                  "id": "widget-1781629980346-vymva32uq",
+                  "widgetId": "command-button",
+                  "props": {
+                    "kind": "icon-button",
+                    "label": "Screenshot",
+                    "tooltip": "test",
+                    "icon": "camera",
+                    "tint": "#F59E0B",
+                    "commandId": "",
+                    "disabled": false,
+                    "size": "medium",
+                    "state": "normal",
+                    "action": {
+                      "actionKind": "app",
+                      "appCommand": "takescreenshot"
+                    }
+                  },
+                  "order": 0,
+                  "rowId": "row-1781629962370-8ad3wikwz",
+                  "column": 0
+                },
+                {
+                  "id": "widget-1781629980346-vymva32uq-copy-b6e255",
+                  "widgetId": "command-button",
+                  "props": {
+                    "kind": "icon-button",
+                    "label": "Button",
+                    "tooltip": "test",
+                    "icon": "settings",
+                    "tint": "#7F33F0",
+                    "commandId": "",
+                    "disabled": false
+                  },
+                  "order": 1,
+                  "rowId": "row-1781629962370-8ad3wikwz",
+                  "column": 0
+                },
+                {
+                  "id": "widget-1781629980346-vymva32uq-copy-6804e6",
+                  "widgetId": "command-button",
+                  "props": {
+                    "kind": "icon-button",
+                    "label": "Button",
+                    "tooltip": "test",
+                    "icon": "settings",
+                    "tint": "#7F33F0",
+                    "commandId": "",
+                    "disabled": false
+                  },
+                  "order": 2,
+                  "rowId": "row-1781629962370-8ad3wikwz",
+                  "column": 1
+                },
+                {
+                  "id": "widget-1781629980346-vymva32uq-copy-7ddea2",
+                  "widgetId": "command-button",
+                  "props": {
+                    "kind": "icon-button",
+                    "label": "Button",
+                    "tooltip": "test",
+                    "icon": "settings",
+                    "tint": "#7F33F0",
+                    "commandId": "",
+                    "disabled": false
+                  },
+                  "order": 2,
+                  "rowId": "row-1781629962370-8ad3wikwz",
+                  "column": 1
+                }
+              ],
+              "gap": 16,
+              "order": 0
+            }
+          ]
+        }
+      },
+      "version": "1.0.0",
+      "lastUpdated": 1781638091820
+    },
+    "meta": {
+      "tags": [
+        "SolidWorks",
+        "CAD automation",
+        "CLI",
+        "STEP export",
+        "BOM export",
+        "eDrawings",
+        "Node.js",
+        "Engineering tools",
+        "Batch conversion",
+        "Manufacturing"
+      ],
+      "thumbnail": "https://service.polymech.info/api/vfs/get/images/3bb4cfbf-318b-44d3-a9d3-35680e738421/b4aaf5bb-072b-4ecc-8eb5-85f6611d9228.png",
+      "categoryId": null,
+      "categoryIds": [
+        "9ee4a3f5-c6bc-4c26-ad7b-550aa2e4772b"
+      ]
+    },
+    "is_version_of": null,
+    "parent_page": null,
+    "category_paths": [
+      [
+        {
+          "id": "87640f5c-4c14-480f-8070-d28aabf12530",
+          "name": "Products",
+          "slug": "products",
+          "description": "",
+          "owner_id": "3bb4cfbf-318b-44d3-a9d3-35680e738421",
+          "visibility": "public",
+          "created_at": "2026-02-11T15:04:52.633Z",
+          "updated_at": "2026-02-11T15:04:52.633Z",
+          "meta": {
+            "type": "pages",
+            "variables": {
+              "Preset": "products",
+              "ShowToc": true,
+              "cat_var": "some cats",
+              "ProductCatNb": 121
+            },
+            "assignedTypes": [
+              "2f87890d-7505-4708-8a7c-424b4c27eb19"
+            ]
+          },
+          "assigned_types": [
+            {
+              "id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+              "name": "Product",
+              "kind": "structure",
+              "parent_type_id": null,
+              "description": "",
+              "json_schema": {
+                "type": "object",
+                "required": [],
+                "properties": {}
+              },
+              "owner_id": "3bb4cfbf-318b-44d3-a9d3-35680e738421",
+              "visibility": "public",
+              "meta": {
+                "uiSchema": {
+                  "ui:options": {
+                    "orderable": false
+                  },
+                  "ui:classNames": "grid grid-cols-1 gap-4"
+                },
+                "categoryId": null,
+                "categoryIds": [
+                  "11ed7cb3-ed66-41f7-ade9-9bd3ee2286dc"
+                ]
+              },
+              "settings": null,
+              "created_at": "2026-02-12T08:54:59.955Z",
+              "updated_at": "2026-04-04T15:38:22.491Z",
+              "structure_fields": [
+                {
+                  "id": "f2835dbb-3da5-486f-804a-b68b33eed539",
+                  "structure_type_id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+                  "field_name": "enabled",
+                  "field_type_id": "06360bd1-485f-4d08-982e-a25c5d8f11d8",
+                  "required": false,
+                  "default_value": null,
+                  "order": 0
+                },
+                {
+                  "id": "90c36944-dee1-4e66-949c-78911397e532",
+                  "structure_type_id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+                  "field_name": "price",
+                  "field_type_id": "e8a470db-b4f3-4c9e-910d-90c16ef0435c",
+                  "required": false,
+                  "default_value": null,
+                  "order": 1
+                },
+                {
+                  "id": "d2549178-cceb-41ca-ac09-32389ba51b1e",
+                  "structure_type_id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+                  "field_name": "rating",
+                  "field_type_id": "fc32e477-0041-49f4-b9ab-072dbc921af2",
+                  "required": false,
+                  "default_value": null,
+                  "order": 2
+                },
+                {
+                  "id": "ba833fef-9831-4803-9ca3-5b1a0bb503a5",
+                  "structure_type_id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+                  "field_name": "description",
+                  "field_type_id": "cb67bd3e-1003-4d43-9232-2da44107ced5",
+                  "required": false,
+                  "default_value": null,
+                  "order": 3
+                },
+                {
+                  "id": "768f8f10-090d-4608-b61a-9f1414440f88",
+                  "structure_type_id": "2f87890d-7505-4708-8a7c-424b4c27eb19",
+                  "field_name": "image",
+                  "field_type_id": "38950132-2aa7-4a4e-8d63-f7baedaa8b35",
+                  "required": false,
+                  "default_value": null,
+                  "order": 4
+                }
+              ],
+              "enum_values": [],
+              "flag_values": []
+            }
+          ]
+        },
+        {
+          "id": "9ee4a3f5-c6bc-4c26-ad7b-550aa2e4772b",
+          "name": "Software",
+          "slug": "software",
+          "description": "",
+          "owner_id": "3bb4cfbf-318b-44d3-a9d3-35680e738421",
+          "visibility": "public",
+          "created_at": "2026-03-04T17:37:38.394Z",
+          "updated_at": "2026-03-04T17:37:38.394Z",
+          "meta": {
+            "type": "pages"
+          }
+        }
+      ]
+    ],
+    "userVariables": {},
+    "description": "NodeHub Build logic visually. Connect blocks. Watch it run. > 🚧 Status: In Active Development > First target application: LLM Agent Flows — design, visualise, and orchestrate AI agent pipelines as i…"
+  },
+  "userProfile": null,
+  "childPages": []
+}

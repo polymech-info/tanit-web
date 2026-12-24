@@ -1,0 +1,5 @@
+{
+  "defaultLocale": "en",
+  "supportedLocales": ["en", "es", "de", "it", "fr"],
+  "globalLangs": ["de", "es", "it", "fr"]
+}

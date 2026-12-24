@@ -1,0 +1,228 @@
+.json-tree-compact {
+  --json-tree-text: var(--xblox-text, var(--pm-color-foreground, #18181b));
+  --json-tree-muted: var(--xblox-muted, var(--pm-color-muted-foreground, #71717a));
+  --json-tree-primary: var(--xblox-primary, var(--pm-color-primary, #2563eb));
+  --json-tree-border: var(--xblox-soft-border, var(--pm-color-border, #d4d4d8));
+  --json-tree-button-bg: var(--xblox-button-bg, var(--pm-color-muted, #f4f4f5));
+  --json-tree-button-border: var(--xblox-button-border, var(--pm-color-border, #d4d4d8));
+  --json-tree-button-text: var(--xblox-button-text, var(--pm-color-foreground, #18181b));
+  --json-tree-thumb: color-mix(in srgb, var(--json-tree-primary) 34%, transparent);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0.35rem;
+  color: var(--json-tree-text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9rem;
+  line-height: 1.42;
+  outline: none;
+}
+
+.json-tree-compact-scroll {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 3.5rem;
+  overflow: auto;
+  outline: none;
+  scrollbar-color: var(--pm-color-scrollbar-thumb, var(--json-tree-thumb)) var(--pm-color-pane, transparent);
+  scrollbar-width: thin;
+}
+
+.json-tree-compact-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.json-tree-compact-scroll::-webkit-scrollbar-track {
+  background: var(--pm-color-pane, transparent);
+}
+
+.json-tree-compact-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--pm-color-scrollbar-thumb, var(--json-tree-thumb));
+}
+
+.json-tree-compact-row {
+  display: grid;
+  grid-template-columns: 0.9rem minmax(4.5rem, 0.9fr) auto minmax(0, 1.4fr);
+  align-items: start;
+  gap: 0.42rem;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--json-tree-border);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  padding: 0.18rem 0.35rem;
+  text-align: left;
+}
+
+.json-tree-compact-node:first-child > .json-tree-compact-row {
+  border-top-color: transparent;
+}
+
+.json-tree-compact-row:hover,
+.json-tree-compact-row:focus-visible,
+.json-tree-compact-row.is-selected {
+  background: color-mix(in srgb, var(--json-tree-primary) 10%, transparent);
+  outline: none;
+}
+
+.json-tree-compact-row.is-selected {
+  box-shadow: inset 2px 0 0 var(--json-tree-primary);
+}
+
+.json-tree-compact-caret,
+.json-tree-compact-key {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.json-tree-compact-caret {
+  color: var(--json-tree-muted);
+  text-align: center;
+}
+
+.json-tree-compact-key {
+  font-weight: 400;
+}
+
+.json-tree-compact-type {
+  border: 1px solid var(--json-tree-border);
+  border-radius: 0.25rem;
+  color: var(--json-tree-muted);
+  padding: 0.02rem 0.25rem;
+  font-size: 0.76rem;
+}
+
+.json-tree-compact-type.is-number {
+  color: #ca8a04;
+}
+
+.json-tree-compact-type.is-boolean {
+  color: #2563eb;
+}
+
+.json-tree-compact-type.is-object,
+.json-tree-compact-type.is-array {
+  color: var(--json-tree-primary);
+}
+
+.json-tree-compact-value {
+  min-width: 0;
+  color: var(--json-tree-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.json-tree-compact-jq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+  align-items: start;
+  gap: 0.45rem;
+  flex: 0 1 auto;
+  max-height: 50%;
+  min-height: 0;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--json-tree-border);
+  padding: 0.35rem 0.2rem 0;
+  color: var(--json-tree-muted);
+  font-size: 0.82rem;
+  overflow: hidden;
+}
+
+.json-tree-compact-jq--path-only {
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.json-tree-compact-jq > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.json-tree-compact-footer-cell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  gap: 0.08rem;
+}
+
+.json-tree-compact-footer-label {
+  color: var(--json-tree-muted);
+  font-size: 0.68rem;
+  line-height: 1;
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.json-tree-compact-footer-text {
+  min-width: 0;
+  min-height: 0;
+  color: var(--json-tree-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.json-tree-compact-footer-cell--value {
+  color: var(--json-tree-text);
+  align-self: stretch;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.json-tree-compact-footer-cell--value .json-tree-compact-footer-text {
+  max-height: 9rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--pm-color-scrollbar-thumb, var(--json-tree-thumb)) var(--pm-color-pane, transparent);
+  scrollbar-width: thin;
+}
+
+.json-tree-compact-footer-cell--value .json-tree-compact-footer-text::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.json-tree-compact-footer-cell--value .json-tree-compact-footer-text::-webkit-scrollbar-track {
+  background: var(--pm-color-pane, transparent);
+}
+
+.json-tree-compact-footer-cell--value .json-tree-compact-footer-text::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--pm-color-scrollbar-thumb, var(--json-tree-thumb));
+}
+
+.json-tree-compact-jq button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.35rem;
+  border: 1px solid var(--json-tree-button-border);
+  border-radius: 0.25rem;
+  background: var(--json-tree-button-bg);
+  color: var(--json-tree-button-text);
+  padding: 0;
+}
+
+.json-tree-compact-jq svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+html.dark .json-tree-compact-type.is-number {
+  color: #facc15;
+}
+
+html.dark .json-tree-compact-type.is-boolean {
+  color: #60a5fa;
+}

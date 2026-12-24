@@ -1,0 +1,1629 @@
+@import "tailwindcss";
+@source "./**/*.{tsx,ts}";
+
+
+
+.pm-search-shell {
+  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  max-width: 1280px;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 0.8rem;
+}
+
+.pm-search-hero {
+  margin-bottom: 0;
+}
+
+.pm-search-hero-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pm-search-meta {
+  color: var(--xblox-muted);
+  font-size: 0.75rem;
+}
+
+.pm-search-layout {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.3rem 0.3rem
+}
+
+.pm-search-main {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pm-search-card {
+  min-width: 0;
+  border: 1px solid var(--xblox-border);
+  border-radius: 10px;
+  background: var(--xblox-card-bg);
+  padding: 0.65rem 0.75rem;
+}
+
+.pm-search-card-title {
+  margin-bottom: 0.45rem;
+  color: var(--xblox-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pm-search-pre {
+  max-height: 14rem;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 8px;
+  background: var(--xblox-debug-pre-bg);
+  padding: 0.55rem;
+  font-size: 0.74rem;
+}
+
+.pm-search-meta-grid {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.pm-search-muted {
+  color: var(--xblox-muted);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.pm-search-strong {
+  color: var(--xblox-text);
+  font-weight: 700;
+}
+
+.pm-search-log-list {
+  max-height: 9rem;
+  margin: 0.2rem 0 0;
+  overflow: auto;
+  padding-left: 1.15rem;
+}
+
+.pm-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: auto;
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid var(--xblox-button-border);
+  border-radius: 8px;
+  background: var(--xblox-button-bg);
+  color: var(--xblox-button-text);
+  padding: 0.48rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pm-search-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pm-search-btn--primary {
+  border-color: color-mix(in srgb, var(--xblox-primary) 40%, transparent);
+  background: color-mix(in srgb, var(--xblox-primary) 18%, var(--xblox-button-bg));
+}
+
+.pm-search-btn--ghost {
+  border-color: var(--xblox-border);
+}
+
+.pm-search-btn--icon {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.pm-search-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.pm-search-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pm-search-options-row--query {
+  width: 100%;
+}
+
+.pm-search-options-row--actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.search-options-form
+{
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.pm-search-query-wrap {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 100%;
+  align-items: center;
+  border: 1px solid var(--xblox-border);
+  border-radius: 8px;
+  background: var(--xblox-input-bg) !important;
+  padding: 0 0.5rem;
+  /*color-scheme: dark;*/
+}
+
+.pm-search-options-actions-main,
+.pm-search-options-actions-tools {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pm-search-options-actions-main {
+  flex: 0 0 auto;
+}
+
+.pm-search-options-actions-tools {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 8px;
+  background: var(--xblox-row-bg);
+  padding: 0.15rem;
+}
+
+.pm-search-options-actions-tools .pm-search-btn--icon {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pm-search-options-actions-tools .pm-search-btn--icon:hover,
+.pm-search-options-actions-tools .pm-search-btn--icon.pm-search-btn--primary {
+  border-color: var(--xblox-soft-border);
+  background: color-mix(in srgb, var(--xblox-primary) 12%, transparent);
+}
+
+.pm-search-advanced-session {
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--xblox-soft-border);
+  padding-bottom: 0.55rem;
+}
+
+.pm-search-query-input {
+  height: 36px;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--xblox-text);
+  caret-color: var(--xblox-text);
+  outline: 0;
+  box-shadow: none !important;
+}
+
+.pm-search-query-input:-webkit-autofill,
+.pm-search-query-input:-webkit-autofill:hover,
+.pm-search-query-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--xblox-text);
+  box-shadow: 0 0 0 1000px var(--xblox-input-bg) inset !important;
+  transition: background-color 9999s ease-out;
+}
+
+.xblox-theme-dark .pm-search-query-wrap,
+.search-app--host.xblox-theme-dark .pm-search-query-wrap {
+  background: color-mix(in srgb, var(--pm-cweb-control-bg, #252526) 88%, black) !important;
+}
+
+.xblox-theme-light .pm-search-query-wrap,
+.search-app--host.xblox-theme-light .pm-search-query-wrap,
+.search-app--overlay.xblox-theme-light .pm-search-query-wrap {
+  background: var(--xblox-input-bg, var(--pm-cweb-control-bg, #ffffff)) !important;
+  border-color: color-mix(in srgb, var(--xblox-border) 90%, transparent);
+}
+
+.pm-search-query-input::placeholder {
+  color: color-mix(in srgb, var(--xblox-muted) 88%, transparent);
+}
+
+.pm-search-running-dot {
+  flex: 0 0 auto;
+  height: 7px;
+  width: 7px;
+  border-radius: 999px;
+  background: var(--xblox-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xblox-primary) 25%, transparent);
+}
+
+.pm-search-query-toggles {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.12rem;
+  margin-left: 0.25rem;
+}
+
+.pm-search-query-toggle {
+  min-width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--xblox-muted);
+  padding: 0 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pm-search-query-toggle:hover {
+  color: var(--xblox-text);
+  background: color-mix(in srgb, var(--xblox-primary) 10%, transparent);
+}
+
+.pm-search-query-toggle--active {
+  border-color: color-mix(in srgb, var(--xblox-primary) 40%, transparent);
+  background: color-mix(in srgb, var(--xblox-primary) 16%, transparent);
+  color: var(--xblox-text);
+}
+
+.pm-search-btn-label {
+  display: inline;
+}
+
+.pm-search-options-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 8px;
+  background: var(--xblox-row-bg);
+  padding: 0.5rem 0.55rem;
+}
+
+.pm-search-options-row--actions.pm-search-options-strip {
+  padding: 0.35rem 0.45rem;
+  gap: 0.45rem;
+}
+
+.pm-search-toggle-group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.pm-search-toggle-label {
+  color: var(--xblox-muted);
+  text-transform: uppercase;
+}
+
+.pm-search-toggle-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.26rem;
+  min-width: 0;
+}
+
+.pm-search-toggle {
+  border: 1px solid var(--xblox-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--xblox-text);
+  padding: 0.28rem 0.55rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pm-search-toggle:hover {
+  border-color: color-mix(in srgb, var(--xblox-primary) 35%, var(--xblox-border));
+  background: color-mix(in srgb, var(--xblox-primary) 8%, transparent);
+}
+
+.pm-search-toggle--active {
+  border-color: color-mix(in srgb, var(--xblox-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--xblox-primary) 16%, transparent);
+}
+
+.pm-search-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--xblox-muted);
+  font-size: 0.76rem;
+}
+
+.pm-search-check {
+  height: 13px;
+  width: 13px;
+}
+
+.pm-search-inline-number {
+  height: 30px;
+  width: 68px;
+  border: 1px solid var(--xblox-border) !important;
+  border-radius: 6px;
+  background: var(--xblox-input-bg) !important;
+  color: var(--xblox-text);
+  padding: 0 0.35rem;
+  font-size: 0.76rem;
+}
+
+.pm-search-advanced {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--xblox-row-bg) 78%, transparent);
+}
+
+.pm-search-engine-details {
+  margin-top: 0.55rem;
+  border-top: 1px solid var(--xblox-soft-border);
+  padding-top: 0.5rem;
+}
+
+.pm-search-engine-details summary {
+  cursor: pointer;
+  color: var(--xblox-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pm-search-engine-details > * + * {
+  margin-top: 0.5rem;
+}
+
+.pm-search-advanced-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.pm-search-advanced-grid--wide {
+  margin-top: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.pm-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pm-search-field-label {
+  color: var(--xblox-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pm-search-field-input {
+  height: 32px;
+  border: 1px solid var(--xblox-border) !important;
+  border-radius: 6px;
+  background: var(--xblox-input-bg) !important;
+  color: var(--xblox-text);
+  padding: 0 0.45rem;
+  font-size: 0.76rem;
+  box-shadow: none !important;
+}
+
+.pm-search-field-textarea {
+  min-height: 72px;
+  border: 1px solid var(--xblox-border) !important;
+  border-radius: 6px;
+  background: var(--xblox-input-bg) !important;
+  color: var(--xblox-text);
+  padding: 0.4rem 0.5rem;
+  font-size: 0.74rem;
+  resize: vertical;
+}
+
+.pm-search-found-stores {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.pm-search-found-store {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xblox-row-bg) 88%, transparent);
+  color: var(--xblox-muted);
+  padding: 0.18rem 0.45rem;
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-found-store:hover,
+.pm-search-found-store--active {
+  border-color: color-mix(in srgb, var(--xblox-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--xblox-primary) 14%, transparent);
+  color: var(--xblox-text);
+}
+
+.pm-search-index-options,
+.pm-search-index-progress {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--xblox-border);
+  border-radius: 10px;
+  background: var(--xblox-card-bg);
+  padding: 0.65rem;
+}
+
+.pm-search-index-head,
+.pm-search-index-progress-head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pm-search-index-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.35rem;
+}
+
+.pm-search-index-actions--bottom {
+  justify-content: flex-end;
+}
+
+.pm-search-index-quick-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.pm-search-field-textarea--compact {
+  min-height: 44px;
+}
+
+.pm-search-index-reindex {
+  align-self: end;
+  min-height: 32px;
+}
+
+.pm-search-index-bar {
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xblox-row-bg) 80%, transparent);
+}
+
+.pm-search-index-bar-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--xblox-primary);
+  transition: width 140ms ease;
+}
+
+.pm-search-index-last,
+.pm-search-index-error {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.74rem;
+}
+
+.pm-search-index-last {
+  color: var(--xblox-muted);
+}
+
+.pm-search-index-error {
+  color: color-mix(in srgb, var(--xblox-danger) 88%, var(--xblox-text));
+}
+
+.pm-search-index-stats {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.28rem 0.6rem;
+  color: var(--xblox-muted);
+  font-size: 0.7rem;
+}
+
+.pm-search-index-events {
+  max-height: 5.5rem;
+  margin: 0;
+  overflow: auto;
+  padding-left: 1rem;
+  color: var(--xblox-muted);
+  font-size: 0.7rem;
+}
+
+.pm-search-results {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /*
+  border: 1px solid var(--xblox-border);
+  border-radius: 10px;*/
+  background: var(--xblox-card-bg);
+}
+
+.pm-search-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 8px;
+  background: var(--xblox-row-bg);
+  padding: 0.42rem 0.55rem;
+}
+
+.pm-search-results-head-summary {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 320px) {
+  .pm-search-results-head-total {
+    display: none;
+  }
+}
+
+.pm-search-results-head-actions {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  overflow-x: auto;
+}
+
+.pm-search-toolbar-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.pm-search-toolbar-label {
+  color: var(--xblox-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pm-search-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 8px;
+  padding: 0.1rem;
+}
+
+.pm-search-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--xblox-muted);
+}
+
+.pm-search-sort-btn:hover,
+.pm-search-sort-btn--active {
+  border-color: var(--xblox-soft-border);
+  background: color-mix(in srgb, var(--xblox-primary) 12%, transparent);
+  color: var(--xblox-text);
+}
+
+.pm-search-results-task {
+  margin-left: 0.5rem;
+}
+
+.pm-search-muted-dim {
+  opacity: 0.6;
+}
+
+.pm-search-results-more {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--xblox-soft-border);
+}
+
+.pm-search-more-btn {
+  background: none;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 3px;
+  color: var(--xblox-muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+  padding: 0.25rem 0.75rem;
+  width: 100%;
+}
+
+.pm-search-more-btn:hover {
+  background: color-mix(in srgb, var(--xblox-row-bg) 70%, var(--xblox-accent) 30%);
+  color: var(--xblox-fg);
+}
+
+.pm-search-results-status {
+  border-bottom: 1px solid var(--xblox-soft-border);
+  color: var(--xblox-muted);
+  padding: 0.44rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.pm-search-results-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: 0;
+}
+
+.pm-search-results-empty {
+  color: var(--xblox-muted);
+  padding: 0.85rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.pm-search-results-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-search-result-group {
+  min-width: 0;
+  list-style: none;
+}
+
+.pm-search-result-group-label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--xblox-soft-border);
+  background: color-mix(in srgb, var(--xblox-card-bg) 94%, var(--xblox-row-bg));
+  color: var(--xblox-muted);
+  padding: 0.28rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pm-search-result-group-label span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-result-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-search-hit {
+  --pm-search-hit-size: 80px;
+  scroll-margin-top: 1.75rem;
+  display: grid;
+  grid-template-columns: var(--pm-search-hit-size) minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+  min-height: var(--pm-search-hit-size);
+  border-bottom: 1px solid var(--xblox-soft-border);
+  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.pm-search-hit--context {
+  align-items: start;
+}
+
+.pm-search-hit:hover {
+  background: color-mix(in srgb, var(--xblox-primary) 8%, transparent);
+}
+
+.pm-search-hit--selected {
+  background: var(--xblox-selected-row-bg);
+  box-shadow: inset 0 0 0 1px var(--xblox-selected-row-border);
+}
+
+.pm-search-hit-title {
+  color: var(--xblox-text);
+  /*
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-content {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0.42rem 0.7rem 0.42rem 0;
+}
+
+.pm-search-hit--context .pm-search-hit-content {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.pm-search-hit-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+/* Image thumbnail: full square with border + background */
+.pm-search-hit-thumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pm-search-hit-size);
+  height: var(--pm-search-hit-size);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--xblox-row-bg) 86%, transparent);
+}
+
+/* Non-image icon: narrow column, no box, no forced height */
+.pm-search-hit-icon {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: var(--pm-search-hit-icon-col);
+  flex: 0 0 auto;
+  padding-top: 0.35rem;
+  align-self: start;
+}
+
+/* Shrink column + remove forced row height for icon (non-thumbnail) hits */
+.pm-search-hit:has(.pm-search-hit-icon) {
+  --pm-search-hit-icon-col: 38px;
+  grid-template-columns: var(--pm-search-hit-icon-col) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pm-search-hit-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-search-hit-thumb img + svg {
+  opacity: 0;
+}
+
+.pm-search-hit-thumb img[style*="display: none"] + svg {
+  opacity: 1;
+}
+
+.pm-search-hit-path,
+.pm-search-hit-snippet,
+.pm-search-hit-meta {
+  color: var(--xblox-muted);
+  font-size: 0.74rem;
+}
+
+.pm-search-hit-path,
+.pm-search-hit-snippet {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-snippet {
+  margin-top: 0.1rem;
+}
+
+.pm-search-hit-path {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 0.08rem;
+  font-size: 0.7rem;
+}
+
+.pm-search-hit-path-part {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.pm-search-hit-path-segment {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-path-segment:hover {
+  color: var(--xblox-text);
+  text-decoration: underline;
+}
+
+.pm-search-hit-path-segment--file {
+  color: color-mix(in srgb, var(--xblox-text) 80%, var(--xblox-muted));
+}
+
+.pm-search-hit-path-sep {
+  margin: 0 0.12rem;
+  color: color-mix(in srgb, var(--xblox-muted) 70%, transparent);
+}
+
+.pm-search-hit-context {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.22rem;
+  margin-bottom: 0.1rem;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-left: 2px solid var(--xblox-soft-border);
+  padding-left: 0.5rem;
+}
+
+.pm-search-hit-context-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-family: var(--xblox-font-mono, ui-monospace, "Cascadia Code", "Consolas", monospace);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--xblox-muted);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pm-search-hit-context-line--match {
+  color: var(--xblox-text);
+}
+
+.pm-search-hit-context-line--match .pm-search-hit-context-text {
+  font-weight: 500;
+}
+
+.pm-search-hit-context-lnum {
+  flex: 0 0 auto;
+  min-width: 2.2ch;
+  text-align: right;
+  color: var(--xblox-muted);
+  opacity: 0.55;
+  font-size: 0.68rem;
+  user-select: none;
+}
+
+.pm-search-hit-context-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pm-search-hit-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pm-search-hit-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+}
+
+.pm-search-hit-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--xblox-muted);
+}
+
+.pm-search-hit-action:hover {
+  background: color-mix(in srgb, var(--xblox-primary) 12%, transparent);
+  color: var(--xblox-text);
+}
+
+/* Result preset: minimal — one row (icon · title · muted path) */
+.pm-search-results--minimal .pm-search-results-body {
+  padding: 0;
+}
+
+.pm-search-results-list--flat {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-search-hit--minimal {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.85rem;
+  padding: 0.18rem 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 45%, transparent);
+}
+
+.pm-search-hit--minimal .pm-search-hit-icon,
+.pm-search-hit--minimal .pm-search-hit-icon--compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  flex: 0 0 1.1rem;
+  padding: 0;
+  align-self: center;
+}
+
+.pm-search-hit-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pm-search-hit--minimal .pm-search-hit-title {
+  /* Prefer filename over path — path can shrink first */
+  flex: 1 1 58%;
+  min-width: 8rem;
+  max-width: 68%;
+  /*font-size: 0.8rem;
+  font-weight: 600;*/
+}
+
+.pm-search-hit-path-minimal {
+  flex: 0 1 38%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--xblox-muted);
+  /*
+  font-size: 0.72rem;
+  font-weight: 400;*/
+}
+
+.pm-search-hit--minimal.pm-search-hit--selected {
+  background: var(--xblox-selected-row-bg);
+}
+
+@media (max-width: 1120px) {
+  .pm-search-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pm-search-hit {
+    --pm-search-hit-size: 72px;
+  }
+
+  .pm-search-hit-meta {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .pm-search-hit-snippet {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pm-search-options-row {
+    gap: 0.35rem;
+  }
+
+  .pm-search-options-row--actions {
+    justify-content: space-between;
+  }
+
+  .pm-search-query-wrap {
+    min-width: 0;
+  }
+
+  .pm-search-options-actions-main,
+  .pm-search-options-actions-tools {
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .pm-search-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .pm-search-btn-label {
+    display: none;
+  }
+}
+
+.pm-search-app,
+.pm-search-results-body,
+.pm-search-log-list,
+.pm-search-pre {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--xblox-primary) 34%, transparent) transparent;
+}
+
+.pm-search-app::-webkit-scrollbar,
+.pm-search-results-body::-webkit-scrollbar,
+.pm-search-log-list::-webkit-scrollbar,
+.pm-search-pre::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.pm-search-app::-webkit-scrollbar-track,
+.pm-search-results-body::-webkit-scrollbar-track,
+.pm-search-log-list::-webkit-scrollbar-track,
+.pm-search-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pm-search-app::-webkit-scrollbar-thumb,
+.pm-search-results-body::-webkit-scrollbar-thumb,
+.pm-search-log-list::-webkit-scrollbar-thumb,
+.pm-search-pre::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--xblox-primary) 35%, transparent);
+}
+
+/* Playground (dev mock host) */
+.search-app--playground .search-playground-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  background: color-mix(in srgb, var(--xblox-primary) 6%, var(--xblox-bg));
+}
+
+.search-playground-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: color-mix(in srgb, var(--xblox-primary) 18%, transparent);
+  color: var(--xblox-primary);
+}
+
+.search-playground-copy {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--xblox-muted);
+  max-width: 52rem;
+}
+
+.search-playground-link {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--xblox-primary);
+  text-decoration: none;
+}
+
+.search-playground-link:hover {
+  text-decoration: underline;
+}
+
+.search-playground-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 60%, transparent);
+}
+
+.search-playground-hint {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-fg);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.search-playground-hint:hover {
+  border-color: var(--xblox-primary);
+  color: var(--xblox-primary);
+}
+
+.search-playground-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem 0;
+}
+
+.search-playground-case-tab {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-fg);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.search-playground-case-tab--active {
+  border-color: var(--xblox-primary);
+  background: color-mix(in srgb, var(--xblox-primary) 12%, var(--xblox-bg));
+  color: var(--xblox-primary);
+  font-weight: 600;
+}
+
+.search-playground-case {
+  margin-top: 0.5rem;
+}
+
+.search-playground-case-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.35rem 1rem 0.65rem;
+}
+
+.search-playground-case-copy {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  color: var(--xblox-muted);
+  max-width: 44rem;
+}
+
+.search-playground-clip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--xblox-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.search-playground-chat-shell {
+  margin: 0 auto;
+  border: 2px dashed color-mix(in srgb, var(--xblox-primary) 45%, var(--xblox-border));
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--xblox-bg) 94%, var(--xblox-primary) 6%);
+  position: relative;
+}
+
+.search-playground-chat-shell--clip {
+  overflow: hidden;
+}
+
+.search-playground-chat-shell--visible {
+  overflow: visible;
+}
+
+.search-playground-chat-split {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.search-playground-chat-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.search-playground-chat-pane--main {
+  flex: 7 1 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 70%, transparent);
+  background: color-mix(in srgb, var(--xblox-bg) 88%, var(--xblox-border) 12%);
+}
+
+.search-playground-chat-pane--composer {
+  flex: 3 1 0;
+  padding: 0.35rem 0.45rem 0.4rem;
+}
+
+.search-playground-chat-pane-label {
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--xblox-muted);
+}
+
+.search-playground-chat-transcript {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.35rem 0.55rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--xblox-muted);
+}
+
+.search-playground-chat-transcript p {
+  margin: 0 0 0.45rem;
+}
+
+.search-playground-chat-transcript-fade {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+.search-playground-chat-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.search-playground-chat-composer-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 85%, transparent);
+  border-radius: 0.45rem;
+  background: var(--xblox-bg);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--xblox-border) 30%, transparent);
+}
+
+.search-playground-chat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.35rem;
+  padding: 0.35rem 0.45rem 0;
+}
+
+.search-playground-chat-composer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.25rem 0.45rem 0;
+}
+
+.search-playground-chat-inline-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.3rem 0.4rem;
+  min-height: 0;
+}
+
+.search-playground-chat-textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.4rem;
+  max-height: 4.5rem;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--xblox-fg);
+  font: inherit;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  padding: 0.1rem 0;
+}
+
+.search-playground-chat-textarea::placeholder {
+  color: var(--xblox-muted);
+}
+
+.search-playground-chat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.35rem 0.35rem;
+  border-top: 1px solid color-mix(in srgb, var(--xblox-border) 55%, transparent);
+}
+
+.search-playground-chat-toolbar-hint {
+  font-size: 0.68rem;
+  color: var(--xblox-muted);
+}
+
+.search-playground-chat-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--xblox-primary) 88%, transparent);
+  color: var(--xblox-bg);
+  cursor: pointer;
+}
+
+.search-typeahead-overlay,
+.search-playground-chat-typeahead {
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 85%, transparent);
+  border-radius: 0.4rem;
+  background: var(--xblox-bg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--xblox-border) 50%, transparent);
+}
+
+.search-playground-chat-typeahead .pm-search-options,
+.search-typeahead-overlay .pm-search-options {
+  display: none;
+}
+
+.search-playground-chat-typeahead .pm-search-results,
+.search-typeahead-overlay .pm-search-results {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.search-playground-chat-typeahead .pm-search-results-head,
+.search-typeahead-overlay .pm-search-results-head {
+  display: none;
+}
+
+.search-playground-chat-footnote {
+  margin: 0.55rem 1rem 0;
+  font-size: 0.75rem;
+  color: var(--xblox-muted);
+  text-align: center;
+}
+
+.search-playground-debug {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--xblox-bg) 92%, var(--xblox-primary) 8%);
+}
+
+.search-playground-debug-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.search-playground-debug-copy {
+  font-size: 0.8rem;
+  color: var(--xblox-muted);
+}
+
+.search-playground-debug-clear {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--xblox-fg);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.search-playground-debug-clear:hover {
+  border-color: var(--xblox-primary);
+  color: var(--xblox-primary);
+}
+
+.search-playground-debug-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--xblox-muted);
+}
+
+.search-playground-debug-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.search-playground-debug-item {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 65%, transparent);
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--xblox-bg) 88%, transparent);
+}
+
+.search-playground-debug-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.search-playground-debug-time,
+.search-playground-debug-index {
+  font-size: 0.72rem;
+  color: var(--xblox-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-playground-debug-index {
+  color: var(--xblox-primary);
+  font-weight: 600;
+}
+
+.search-playground-debug-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.search-playground-debug-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.55rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+}
+
+.search-playground-debug-meta dt {
+  margin: 0;
+  color: var(--xblox-muted);
+}
+
+.search-playground-debug-meta dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-playground-debug-json {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--xblox-bg) 70%, var(--xblox-border) 30%);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  overflow: auto;
+  max-height: 8rem;
+}
+
+/* Collect inline editor + pill styles live in @pm/shared/search/search-widget.css
+   (imported by SearchApp.tsx). App-specific overrides below: */
+
+.search-playground-chat-inline-editor {
+  min-height: 2.35rem;
+}

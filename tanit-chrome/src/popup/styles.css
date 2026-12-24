@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@source "./**/*.{ts,tsx}";
+@source "../options/**/*.tsx";
+
+:root {
+  color-scheme: light;
+  --popup-bg: #fafafa;
+  --popup-fg: #18181b;
+  --popup-muted: #71717a;
+  --popup-accent: #0e7490;
+  --popup-line: #e4e4e7;
+  --popup-card: #f4f4f5;
+  --popup-warn-bg: #fffbeb;
+  --popup-warn-border: #fcd34d;
+  --popup-warn-fg: #92400e;
+  --popup-err-bg: #fef2f2;
+  --popup-err-border: #fecaca;
+  --popup-err-fg: #991b1b;
+  --popup-btn-bg: #18181b;
+  --popup-btn-fg: #fafafa;
+  --popup-copy-bg: transparent;
+  --popup-copy-border: #d4d4d8;
+  --popup-copy-fg: #3f3f46;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --popup-bg: #09090b;
+    --popup-fg: #fafafa;
+    --popup-muted: #a1a1aa;
+    --popup-accent: #22d3ee;
+    --popup-line: #27272a;
+    --popup-card: #18181b;
+    --popup-warn-bg: #451a03;
+    --popup-warn-border: #78350f;
+    --popup-warn-fg: #fde68a;
+    --popup-err-bg: #450a0a;
+    --popup-err-border: #7f1d1d;
+    --popup-err-fg: #fecaca;
+    --popup-btn-bg: #fafafa;
+    --popup-btn-fg: #09090b;
+    --popup-copy-bg: transparent;
+    --popup-copy-border: #3f3f46;
+    --popup-copy-fg: #e4e4e7;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 20rem;
+  background: var(--popup-bg);
+  color: var(--popup-fg);
+}
+
+.popup {
+  position: relative;
+  box-sizing: border-box;
+  width: 20rem;
+  background: var(--popup-bg);
+  color: var(--popup-fg);
+  padding: 1rem;
+}
+
+.popup-copy {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  border: 1px solid var(--popup-copy-border);
+  background: var(--popup-copy-bg);
+  color: var(--popup-copy-fg);
+  border-radius: 0.375rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.popup-copy:hover {
+  border-color: var(--popup-accent);
+  color: var(--popup-accent);
+}
+
+.popup-brand {
+  color: var(--popup-accent);
+}
+
+.popup-muted {
+  color: var(--popup-muted);
+}
+
+.popup-note,
+.popup-warn,
+.popup-err {
+  margin-top: 0.75rem;
+  border-radius: 0.375rem;
+  border-width: 1px;
+  border-style: solid;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.popup-note {
+  border-color: var(--popup-line);
+  background: var(--popup-card);
+  color: var(--popup-fg);
+}
+
+.popup-warn {
+  border-color: var(--popup-warn-border);
+  background: var(--popup-warn-bg);
+  color: var(--popup-warn-fg);
+}
+
+.popup-err {
+  border-color: var(--popup-err-border);
+  background: var(--popup-err-bg);
+  color: var(--popup-err-fg);
+}
+
+.popup-open {
+  width: 100%;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--popup-btn-bg);
+  color: var(--popup-btn-fg);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.popup-secondary {
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid var(--popup-copy-border);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--popup-copy-fg);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.options {
+  box-sizing: border-box;
+  width: min(36rem, 100%);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.options-field {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.75rem;
+  border: 1px solid var(--popup-copy-border);
+  border-radius: 0.375rem;
+  background: var(--popup-bg);
+  color: var(--popup-fg);
+  padding: 0.5rem 0.65rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.options-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.options-row .popup-open,
+.options-row .popup-secondary {
+  width: auto;
+  margin-top: 0;
+}
+
+.options-server {
+  min-width: 0;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--popup-line);
+  font-size: 0.875rem;
+}
+
+.options-server legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.options-server label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+.options-server .options-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  accent-color: var(--popup-accent);
+}
+
+.options-server .popup-muted {
+  margin: 0.25rem 0 0 1.35rem;
+  line-height: 1.4;
+}
+
+.options-server .options-field {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.options button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

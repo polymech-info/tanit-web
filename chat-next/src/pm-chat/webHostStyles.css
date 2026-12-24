@@ -1,0 +1,8 @@
+/*
+ * Source for browser-host CSS (no Tailwind preflight — host owns document base).
+ * Do not import this from pm-pics. Run `npm run css:web-host` and import
+ * webHostStyles.generated.css instead (plain CSS, no Tailwind pipeline).
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../pmChatApp.css";

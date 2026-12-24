@@ -1,0 +1,713 @@
+/* Search widget styles — import this file alongside your app CSS.
+   Contains .search-collect-* (inline editor/pills), .pm-search-hit* (result rows),
+   and .search-typeahead-overlay (popup frame + interior resets).
+   Consumers that bundle search.css already get these; this file covers apps that don't.
+*/
+
+/* ── CSS variable fallbacks ─────────────────────────────────────────────────
+   --xblox-bg / --xblox-fg / --xblox-border etc. are used throughout but have
+   no canonical definition. Provide :root defaults so any host app (e.g.
+   chat-next) that does not wrap content in .xblox-app gets sensible values.
+   Apps that DO use .xblox-app (search, settings) override these via cascade.  */
+
+:root {
+  --xblox-bg: #ffffff;
+  --xblox-fg: #0f172a;
+  --xblox-border: rgba(15, 23, 42, 0.12);
+  --xblox-soft-border: rgba(15, 23, 42, 0.08);
+  --xblox-muted: #64748b;
+  --xblox-primary: #0284c7;
+  --xblox-selected-row-bg: color-mix(in srgb, #0284c7 8%, white);
+  --xblox-selected-row-border: color-mix(in srgb, #0284c7 24%, transparent);
+  --xblox-row-bg: rgba(255, 255, 255, 0.18);
+  --xblox-card-bg: rgba(248, 250, 252, 0.8);
+  --xblox-drop-row-bg: color-mix(in srgb, #0284c7 10%, white);
+}
+
+html.dark {
+  --xblox-bg: #2d2d2d;
+  --xblox-fg: #e4e4e7;
+  --xblox-border: hsl(0 0% 100% / 0.1);
+  --xblox-soft-border: hsl(0 0% 100% / 0.08);
+  --xblox-muted: hsl(0 0% 65%);
+  --xblox-primary: hsl(193 76% 59%);
+  --xblox-selected-row-bg: hsl(193 76% 59% / 0.11);
+  --xblox-selected-row-border: hsl(193 76% 59% / 0.34);
+  --xblox-row-bg: hsl(0 0% 7% / 0.34);
+  --xblox-card-bg: hsl(0 0% 12% / 0.5);
+  --xblox-drop-row-bg: hsl(193 76% 59% / 0.14);
+}
+
+/* ── Search typeahead overlay ───────────────────────────────────────────────
+   Mirrored from search.css — gives the popup its visible frame and hides
+   the SearchOptions toolbar (query input, toggles) that is irrelevant in a
+   typeahead context.                                                         */
+
+.search-typeahead-overlay {
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 85%, transparent);
+  border-radius: 0.4rem;
+  background: var(--xblox-bg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--xblox-border) 50%, transparent);
+}
+
+.search-typeahead-overlay .pm-search-options {
+  display: none;
+}
+
+.search-typeahead-overlay .pm-search-results {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.search-typeahead-overlay .pm-search-results-head {
+  display: none;
+}
+
+.search-collect-composer {
+  margin: 0 1rem 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 85%, transparent);
+  border-radius: 0.55rem;
+  background: var(--xblox-bg);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--xblox-border) 35%, transparent);
+}
+
+.search-collect-inline-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.2rem;
+  min-height: 1.55rem;
+  line-height: 1.45;
+  width: 100%;
+  font-size: 0.88rem;
+  color: var(--xblox-fg);
+}
+
+.search-collect-inline-editor--multiline {
+  align-items: flex-start;
+}
+
+.search-collect-inline-editor--empty::before {
+  content: attr(data-placeholder);
+  color: var(--xblox-muted);
+  pointer-events: none;
+}
+
+.search-collect-inline-editor--select-all {
+  outline: 2px solid color-mix(in srgb, var(--xblox-primary) 45%, transparent);
+  outline-offset: 1px;
+  border-radius: 0.3rem;
+}
+
+.search-collect-text-input--select-all {
+  background: color-mix(in srgb, var(--xblox-primary) 14%, transparent);
+  border-radius: 0.15rem;
+}
+
+.search-collect-inline-editor--select-all .search-collect-pill {
+  background: color-mix(in srgb, var(--xblox-primary) 14%, transparent);
+}
+
+.search-collect-text-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+  margin: 0;
+  min-width: 0.6ch;
+  width: auto;
+  field-sizing: content;
+}
+
+.search-collect-text-input--gap {
+  min-width: 0.5rem;
+}
+
+.search-collect-text-input--multiline {
+  display: inline-block;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0.35rem;
+  max-width: 100%;
+  vertical-align: top;
+  resize: none;
+}
+
+.search-collect-text-input--multiline.search-collect-text-input--tail {
+  flex: 1 1 12rem;
+  min-width: 3rem;
+  min-height: 2.35rem;
+  max-height: 5rem;
+  resize: none;
+  field-sizing: fixed;
+}
+
+.search-collect-pill-wrap--clickable {
+  cursor: pointer;
+}
+
+.search-collect-pill-wrap--clickable .search-collect-pill:hover {
+  border-color: color-mix(in srgb, var(--xblox-primary) 40%, var(--xblox-border));
+}
+
+.search-collect-pill-wrap {
+  display: inline-flex;
+  vertical-align: baseline;
+  outline: none;
+}
+
+.search-collect-pill-wrap--selected .search-collect-pill {
+  border-color: color-mix(in srgb, var(--xblox-primary) 55%, var(--xblox-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--xblox-primary) 25%, transparent);
+}
+
+.search-collect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  max-width: min(16rem, 100%);
+  padding: 0.02rem 0.35rem 0.02rem 0.22rem;
+  border: 1px solid color-mix(in srgb, var(--xblox-border) 88%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-fg);
+  font-size: 0.78rem;
+  font-weight: 500;
+  vertical-align: baseline;
+  line-height: 1.35;
+  user-select: none;
+}
+
+.search-collect-pill--inline {
+  margin: 0 0.05rem;
+}
+
+.search-collect-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.search-collect-pill-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 0.95rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xblox-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.search-collect-pill:hover .search-collect-pill-remove,
+.search-collect-pill--selected .search-collect-pill-remove {
+  opacity: 1;
+}
+
+.search-collect-pill-remove:hover {
+  color: var(--xblox-fg);
+}
+
+.search-collect-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Search result list + hit rows ─────────────────────────────────────────
+   These mirror the rules in apps/search/src/search.css so that apps that
+   only import search-widget.css (e.g. chat-next) get fully styled results.   */
+
+.pm-search-results-empty {
+  color: var(--xblox-muted);
+  padding: 0.85rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.pm-search-results-list,
+.pm-search-results-list--flat,
+.pm-search-result-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-search-result-group {
+  min-width: 0;
+  list-style: none;
+}
+
+.pm-search-result-group-label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--xblox-soft-border);
+  background: color-mix(in srgb, var(--xblox-card-bg) 94%, var(--xblox-row-bg));
+  color: var(--xblox-muted);
+  padding: 0.28rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pm-search-result-group-label span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-result-group--inner > .pm-search-result-group-label {
+  position: static;
+  z-index: 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  background: transparent;
+  padding-left: 1rem;
+}
+
+/* ── Hit row (thumbnail / icon variant) ─────────────────────────────────── */
+
+.pm-search-hit {
+  --pm-search-hit-size: 80px;
+  scroll-margin-top: 1.75rem;
+  display: grid;
+  grid-template-columns: var(--pm-search-hit-size) minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+  min-height: var(--pm-search-hit-size);
+  border-bottom: 1px solid var(--xblox-soft-border);
+  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.pm-search-hit--context {
+  align-items: start;
+}
+
+.pm-search-hit:hover {
+  background: color-mix(in srgb, var(--xblox-primary) 8%, transparent);
+}
+
+.pm-search-hit--selected {
+  background: var(--xblox-selected-row-bg);
+  box-shadow: inset 0 0 0 1px var(--xblox-selected-row-border);
+}
+
+.pm-search-hit-title {
+  color: var(--xblox-text);
+  /*font-size: 0.84rem;
+  font-weight: 600;
+  /*line-height: 1.3;*/
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-content {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0.42rem 0.7rem 0.42rem 0;
+}
+
+.pm-search-hit--context .pm-search-hit-content {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.pm-search-hit-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.pm-search-hit-thumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pm-search-hit-size);
+  height: var(--pm-search-hit-size);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--xblox-row-bg) 86%, transparent);
+}
+
+.pm-search-hit-icon {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: var(--pm-search-hit-icon-col);
+  flex: 0 0 auto;
+  padding-top: 0.35rem;
+  align-self: start;
+}
+
+.pm-search-hit:has(.pm-search-hit-icon) {
+  --pm-search-hit-icon-col: 38px;
+  grid-template-columns: var(--pm-search-hit-icon-col) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pm-search-hit-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-search-hit-thumb img + svg { opacity: 0; }
+.pm-search-hit-thumb img[style*="display: none"] + svg { opacity: 1; }
+
+.pm-search-hit-path,
+.pm-search-hit-snippet,
+.pm-search-hit-meta {
+  color: var(--xblox-muted);
+  font-size: 0.74rem;
+}
+
+.pm-search-hit-path,
+.pm-search-hit-snippet {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-snippet {
+  margin-top: 0.1rem;
+}
+
+.pm-search-hit-path {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 0.08rem;
+  font-size: 0.7rem;
+}
+
+.pm-search-hit-path-part {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.pm-search-hit-path-segment {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-path-segment:hover {
+  color: var(--xblox-text);
+  text-decoration: underline;
+}
+
+.pm-search-hit-path-segment--file {
+  color: color-mix(in srgb, var(--xblox-text) 80%, var(--xblox-muted));
+}
+
+.pm-search-hit-path-sep {
+  margin: 0 0.12rem;
+  color: color-mix(in srgb, var(--xblox-muted) 70%, transparent);
+}
+
+.pm-search-hit-context {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.22rem;
+  margin-bottom: 0.1rem;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-left: 2px solid var(--xblox-soft-border);
+  padding-left: 0.5rem;
+}
+
+.pm-search-hit-context-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-family: var(--xblox-font-mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--xblox-muted);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pm-search-hit-context-line--match { color: var(--xblox-text); }
+.pm-search-hit-context-line--match .pm-search-hit-context-text { font-weight: 500; }
+
+.pm-search-hit-context-lnum {
+  flex: 0 0 auto;
+  min-width: 2.2ch;
+  text-align: right;
+  color: var(--xblox-muted);
+  opacity: 0.55;
+  font-size: 0.68rem;
+  user-select: none;
+}
+
+.pm-search-hit-context-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-search-hit-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pm-search-hit-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pm-search-hit-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+}
+
+.pm-search-hit-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--xblox-soft-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--xblox-muted);
+}
+
+.pm-search-hit-action:hover {
+  background: color-mix(in srgb, var(--xblox-primary) 12%, transparent);
+  color: var(--xblox-text);
+}
+
+/* ── Minimal preset (single-row: icon · title · muted path) ─────────────── */
+
+.pm-search-hit--minimal {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.85rem;
+  padding: 0.18rem 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 45%, transparent);
+}
+
+.pm-search-hit--minimal .pm-search-hit-icon,
+.pm-search-hit--minimal .pm-search-hit-icon--compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  flex: 0 0 1.1rem;
+  padding: 0;
+  align-self: center;
+}
+
+.pm-search-hit-icon-tabler {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+}
+
+.pm-search-hit-icon-tabler svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pm-search-hit-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pm-search-hit--minimal .pm-search-hit-title {
+  /* Prefer filename over path — path can shrink first */
+  flex: 1 1 58%;
+  min-width: 8rem;
+  max-width: 68%;
+  /*
+  font-size: 0.8rem;
+  font-weight: 600;*/
+}
+
+.pm-search-hit-path-minimal {
+  flex: 0 1 38%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--xblox-muted);
+  /*
+  font-size: 0.72rem;
+  font-weight: 400;*/
+}
+
+.pm-search-hit--minimal.pm-search-hit--selected {
+  background: var(--xblox-selected-row-bg);
+}
+
+/* Query + pill toolbar on one row (overlay).
+   Must beat .pm-search-query-wrap { width: 100%; flex: 1 1 100% } from search.css. */
+.pm-search-options-row--query-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.pm-search-options-row--query-pills .pm-search-query-wrap {
+  flex: 1 1 0;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+}
+
+.pm-search-options-row--query-pills .pm-search-pill-toolbar {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Overlay pill toolbar (xblox-style groups; duplicated locally for search embeds) */
+.pm-search-pill-toolbar {
+  --pm-search-pill-accent: var(--xblox-primary);
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+}
+
+.pm-search-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--pm-search-pill-accent) 22%, var(--xblox-soft-border));
+  border-radius: 0;
+  background: color-mix(in srgb, var(--pm-search-pill-accent) 5%, hsl(0 0% 100% / 0.035));
+  padding: 2px;
+  min-height: 1.85rem;
+  box-sizing: border-box;
+}
+
+.pm-search-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-width: 1.7rem;
+  height: 1.55rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--pm-search-pill-accent) 52%, var(--xblox-muted));
+  padding: 0 0.5rem;
+  box-sizing: border-box;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.pm-search-pill svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  stroke-width: 2.2;
+  flex-shrink: 0;
+}
+
+.pm-search-pill--compact {
+  padding: 0 0.38rem;
+  font-size: 0.68rem;
+}
+
+.pm-search-pill:hover:not(.pm-search-pill--active) {
+  border-color: color-mix(in srgb, var(--pm-search-pill-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--pm-search-pill-accent) 14%, transparent);
+  color: color-mix(in srgb, var(--pm-search-pill-accent) 90%, var(--xblox-text));
+}
+
+.pm-search-pill--active {
+  border-color: color-mix(in srgb, var(--pm-search-pill-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--pm-search-pill-accent) 18%, transparent);
+  color: var(--pm-search-pill-accent);
+}
+
+/* Scrollbar for the results body when used inline (e.g. typeahead overlay) */
+.pm-search-results-body {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--xblox-primary) 34%, transparent) transparent;
+}
+
+.pm-search-results-body::-webkit-scrollbar { width: 10px; height: 10px; }
+.pm-search-results-body::-webkit-scrollbar-track { background: transparent; }
+.pm-search-results-body::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--xblox-primary) 35%, transparent);
+}

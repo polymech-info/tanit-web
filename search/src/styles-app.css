@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@source "./**/*.{tsx,ts}";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color: var(--xblox-text, var(--pm-cweb-fg, #f2f2f3));
+  background: var(--xblox-page-bg, var(--pm-cweb-bg, #121212));
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  min-width: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+code {
+  border-radius: 0.3rem;
+  background: var(--xblox-code-bg);
+  padding: 0.08rem 0.3rem;
+}
+
+.xblox-app {
+  --xblox-page-bg: var(--pm-cweb-bg, #121212);
+  --xblox-text: var(--pm-cweb-fg, hsl(0 0% 95%));
+  --xblox-muted: hsl(0 0% 65%);
+  --xblox-primary: hsl(193 76% 59%);
+  --xblox-accent: hsl(193 76% 59%);
+  --xblox-danger: hsl(0 70% 50%);
+  --xblox-success: hsl(142 70% 48%);
+  --xblox-warning: hsl(28 92% 58%);
+  --xblox-panel-bg: hsl(0 0% 12% / 0.4);
+  --xblox-card-bg: hsl(0 0% 12% / 0.5);
+  --xblox-border: hsl(0 0% 100% / 0.1);
+  --xblox-soft-border: hsl(0 0% 100% / 0.08);
+  --xblox-button-bg: hsl(0 0% 15% / 0.48);
+  --xblox-button-border: hsl(193 76% 59% / 0.14);
+  --xblox-button-text: var(--xblox-text);
+  --xblox-input-bg: hsl(0 0% 7% / 0.46);
+  --xblox-row-bg: hsl(0 0% 7% / 0.34);
+  --xblox-selected-row-bg: hsl(193 76% 59% / 0.11);
+  --xblox-selected-row-border: hsl(193 76% 59% / 0.34);
+  --xblox-drop-row-bg: hsl(193 76% 59% / 0.14);
+  --xblox-error-row-bg: hsl(0 70% 50% / 0.16);
+  --xblox-code-bg: hsl(0 0% 15% / 0.56);
+  --xblox-debug-pre-bg: hsl(0 0% 7% / 0.42);
+  --xblox-selection-accent: var(--xblox-primary);
+  --xblox-running-color: var(--xblox-warning);
+  --xblox-glass-shadow: 0 18px 56px hsl(0 0% 0% / 0.26), 0 0 24px hsl(193 76% 59% / 0.08);
+  --xblox-inner-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.08);
+  --xblox-panel-embrace: hsl(0 0% 0% / 0.22);
+  --xblox-builder-columns: var(--xblox-palette-width, 190px) 2px minmax(0, 1fr) 2px var(--xblox-props-width, 270px);
+  --xblox-builder-gap: 5px;
+  --xblox-panel-pad: 7px;
+  --xblox-panel-radius: 10px;
+  --xblox-button-radius: 7px;
+  --xblox-palette-item-pad: 7px 6px;
+  min-height: 100vh;
+  padding: 0.1rem;
+  color: var(--xblox-text);
+}
+
+.xblox-app--host {
+  min-height: 100vh;  
+}
+
+.xblox-app--standalone {
+  --xblox-builder-columns: var(--xblox-palette-width, 210px) 2px minmax(0, 1fr) 2px var(--xblox-props-width, 290px);
+  padding: 1.125rem;
+}
+
+.xblox-theme-light {
+  --xblox-page-bg: #F5F4F3;
+  --xblox-text: #0f172a;
+  --xblox-muted: #64748b;
+  --xblox-primary: #0284c7;
+  --xblox-accent: #0284c7;
+  --xblox-panel-bg:#F5F4F3;
+  --xblox-card-bg: rgba(248, 250, 252, 0.8);
+  --xblox-border: rgba(15, 23, 42, 0.12);
+  --xblox-soft-border: rgba(15, 23, 42, 0.08);
+  --xblox-button-bg: rgba(241, 245, 249, 0.78);
+  --xblox-button-border: rgba(15, 23, 42, 0.13);
+  --xblox-input-bg: rgba(255, 255, 255, 0.78);
+  --xblox-row-bg: rgba(255, 255, 255, 0.18);
+  --xblox-panel-embrace: hsl(220 15% 20% / 0.07);
+  --xblox-selected-row-bg: color-mix(in srgb, #0284c7 8%, white);
+  --xblox-selected-row-border: color-mix(in srgb, #0284c7 24%, transparent);
+  --xblox-drop-row-bg: color-mix(in srgb, #0284c7 10%, white);
+  --xblox-error-row-bg: hsl(0 70% 50% / 0.06);
+  --xblox-code-bg: rgba(226, 232, 240, 0.75);
+  --xblox-debug-pre-bg: rgba(226, 232, 240, 0.58);
+  --xblox-glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --xblox-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle at 16% -12%, rgba(2, 132, 199, 0.08), transparent 24rem), #ffffff;
+}
+
+
+.pm-search-app {
+    height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+
+/* Quick-search popup (native ForPurePopup + ?variant=overlay) */
+.pm-search-app.search-app--overlay {
+  min-height: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--xblox-page-bg, var(--pm-cweb-bg, transparent));
+  /* Rect edge + contrast: same tokens as dist/shared/global.css dialog chrome */
+  border-radius: 0;
+  border: var(--pm-cweb-dialog-border-width, 1px) solid var(--pm-cweb-dialog-border-color, rgba(15, 23, 42, 0.28));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-cweb-dialog-border-color, rgba(15, 23, 42, 0.28)) 52%, transparent);
+  box-sizing: border-box;
+}
+
+.pm-search-app.search-app--overlay.xblox-theme-dark {
+  border-color: var(--pm-cweb-dialog-border-color, rgba(244, 244, 245, 0.28));
+}
+
+.pm-search-app.search-app--overlay .pm-search-query-wrap {
+  border-radius: 0;
+}
+
+/* Overlay rows: even more room for filenames than the shared minimal preset */
+.pm-search-app.search-app--overlay .pm-search-hit--minimal .pm-search-hit-title {
+  flex: 1 1 64%;
+  min-width: 10rem;
+  max-width: 72%;
+}
+
+.pm-search-app.search-app--overlay .pm-search-hit-path-minimal {
+  flex: 0 1 32%;
+}
+
+.pm-search-app.search-app--overlay .pm-search-shell,
+.pm-search-app.search-app--overlay .pm-search-layout,
+.pm-search-app.search-app--overlay .pm-search-main {
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pm-search-app.search-app--overlay .pm-search-options {
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--xblox-border) 80%, transparent);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0.45rem 0.65rem;
+}
+
+.pm-search-app.search-app--overlay .pm-search-options-row--query,
+.pm-search-app.search-app--overlay .pm-search-options-row--query-pills {
+  padding: 0;
+}
+
+/* Keep Contents / Aa / ab / .* on the same line as the query input. */
+.pm-search-app.search-app--overlay .pm-search-options-row--query-pills {
+  flex-wrap: nowrap;
+}
+
+.pm-search-app.search-app--overlay .pm-search-options-row--query-pills .pm-search-query-wrap {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.pm-search-app.search-app--overlay .pm-search-pill-toolbar {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.pm-search-app.search-app--overlay .pm-search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: auto;
+}
+
+.pm-search-app.search-app--overlay .pm-search-results-head {
+  display: none;
+}

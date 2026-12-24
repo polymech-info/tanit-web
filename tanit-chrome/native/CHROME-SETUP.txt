@@ -1,0 +1,26 @@
+Tanit Chrome extension — one-time setup (no npm)
+
+Store install: open Tanit Chat once, then install Tanit Chat from the Chrome
+Web Store. First-run copies tanit-chrome-host.exe out of WindowsApps. Chrome
+starts that copied host. Do not Load unpacked from WindowsApps.
+
+Zip install:
+
+1. Register native host (Windows, per user)
+   - Double-click register-native-host.bat in this folder, OR
+   - From a shell:  ..\..\win-x64\tanit-cli.exe installer chrome
+
+2. Load unpacked in Chrome (per Chrome profile)
+   - chrome://extensions
+   - Developer mode ON
+   - Load unpacked -> select THIS folder (extension/tanit-chrome)
+
+3. Confirm extension ID: hophhmifpnfjlknfgofjpbpgmahkhmhh
+
+4. Verify (Chrome open, extension loaded)
+   ..\..\win-x64\tanit-cli.exe assistant chrome-inspect status --json
+   Expect: "nativeHost": "connected"
+
+Troubleshooting:
+   tanit-cli installer chrome --verify
+   Extension popup also shows native host errors and hints.
