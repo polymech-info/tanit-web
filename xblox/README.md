@@ -1,70 +1,43 @@
-# `@polymech/ui-next`
+# xblox
 
-A focused **proof-of-concept** for the next Polymech web shell: **React 18**, **TypeScript**, **native ESM**, and **TanStack Router** with patterns we intend to use when migrating away from React Router v6.
+Tanit block / flow editor (`@polymech/xblox`). Rspack, Preact compat, React Query, React Flow.
 
-This package is a sandbox, not a published library. It exists so we can **try routing, typing, and UX behaviors in isolation** before rolling them into production apps such as `pm-pics` or shared bundles like `@polymech/ecommerce`.
+Dev server: port **5193** (`npm run dev`) or **5195** (`npm run dev:embed`). Embed inlines the entry into `xblox.html` under `dist/bundles/xblox/`. Parent packs `xblox.pmbundle` (`https://pm-xblox.localhost/`).
 
----
-
-## Why this stack
-
-| Capability | What we gain |
-|------------|----------------|
-| **Static route tree + typed links** | Invalid routes and broken `to` values surface at compile time instead of in QA. |
-| **`validateSearch` + Zod** | Query strings for tabs, filters, and view modes are parsed and typed once on the route. |
-| **Loaders** | Data can load with the route, reducing `useEffect` + client fetch waterfalls on big pages. |
-| **Scroll restoration** | First-class support via `createRouter({ scrollRestoration: true })`, with demos that prove behavior—including **lazy-split** route chunks. |
-| **Router subscriptions** | `router.subscribe('onResolved', …)` gives a single place for analytics and instrumentation. |
-
-The detailed mapping from React Router habits to TanStack APIs lives in [`src/examples/migration/MIGRATION_EXAMPLES.md`](src/examples/migration/MIGRATION_EXAMPLES.md).
-
----
-
-## Quick start
-
-This workspace uses **npm** for this package (no pnpm required here).
+## Develop
 
 ```bash
-cd packages/ui-next
+cd xblox
 npm install
 npm run dev
 ```
 
-Open the app and use the header or **`/examples`** to walk through interactive migration examples (dynamic params, splat, typed search, loaders, redirects, 404, scroll proofs, lazy routes). For the **widget registry, plugins, and extension slots** scaffold (aligned with `packages/ui/docs/widgets-api.md`), open **`/examples/widgets-system`** or browse [`src/widgets/`](src/widgets/index.ts).
+Feature flags live in [`.env`](.env) / [`.env.production`](.env.production) (`VITE_XBLOX_PANEL_*`, `VITE_XBLOX_ACTION_*`). Wiring is on by default in standalone dev.
 
-```bash
-npm run build    # tsc --noEmit && vite build
-npm run preview  # production build preview
+## Scripts
+
+```text
+npm run dev
+npm run dev:embed
+npm run build
+npm run build:embed
+npm run build:widget     # embeddable XbloxWidget bundle
+npm run analyze:embed
+npm run tests:web-runtime
 ```
 
----
+Parent Tanit repo: `npm run update:xblox` (also rebuilds tanit-chrome).
 
-## Project layout
+## Layout
 
 | Path | Purpose |
 |------|---------|
-| [`src/router.tsx`](src/router.tsx) | Root layout, `createRouter`, scroll restoration, global 404 |
-| [`src/main.tsx`](src/main.tsx) | `RouterProvider`, dev-only `router.subscribe` stub for analytics |
-| [`src/examples/migration/`](src/examples/migration/) | Runnable demos + [`MIGRATION_EXAMPLES.md`](src/examples/migration/MIGRATION_EXAMPLES.md) |
-| [`src/widgets/`](src/widgets/index.ts) | Widget registry, `PluginManager`, `PluginAPI`, hooks, `ExtensionSlot`; demo at `/examples/widgets-system` · [Architecture diagrams](docs/widgets.md) |
-| [`vite.config.ts`](vite.config.ts) | Vite + React; comment shows where `TanStackRouterVite` plugs in for file-based routes later |
-| [`tsconfig.json`](tsconfig.json) | Extends `../typescript-config/base.json`, tuned for Vite + `bundler` resolution |
+| [`src/PrototypeApp.tsx`](src/PrototypeApp.tsx) | Editor shell: palette, properties, wiring, logs, diagrams |
+| [`src/xblox/`](src/xblox/) | Builder UI, host bridge, wiring, web runtime |
+| [`src/schema/`](src/schema/) | Blocks file schema |
+| [`src/widget.tsx`](src/widget.tsx) | `XbloxWidget` mount API |
+| [`../shared/xblox/`](../shared/xblox/) | Manifest, variables, runtime helpers |
 
----
+Bundle size notes: [`rspack.md`](rspack.md).
 
-## What “compelling” looks like here
-
-- **Scroll restoration**: `/examples/scroll-restoration` uses a live `window.scrollY` HUD. Scroll, navigate away, hit **Back**—position is restored, not reset to zero.
-- **Lazy route + same restoration**: `/examples/lazy-scroll-restoration` loads UI from a **separate JS chunk** (`lazyRouteComponent` + dynamic `import`). Production builds list a dedicated `LazyScrollRestorationChunk-*.js` asset; scroll behavior matches the non-lazy demo.
-
----
-
-## Relationship to the monorepo
-
-`@polymech/ui-next` is a **`packages/*`** workspace member. Host applications may stay on their current router until migration phases are scheduled; this package does not replace them—it **informs** the migration plan with working code and checklists.
-
----
-
-## License
-
-Private to the Polymech monorepo; not published to npm.
+Repo overview: [`../Readme.md`](../Readme.md).

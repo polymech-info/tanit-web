@@ -6,21 +6,21 @@ Every app here is a Tanit UI: React/TypeScript (or Preact), **Rspack**, Tailwind
 
 ## Layout
 
-| Path | Role |
-|------|------|
-| [`chat-next/`](chat-next/) | Chat panel. Also builds the Chrome side panel (`--env chrome`). |
-| [`viewer-next/`](viewer-next/) | File viewer workbench, plus per-kind slices (page, text, PDF, 3D, video, audio, base). |
-| [`settings/`](settings/) | Settings, setup wizard, services, devices, custom commands. |
-| [`search/`](search/) | Search UI. Shared widget lives in [`shared/search/`](shared/search/). |
-| [`xblox/`](xblox/) | Block / flow editor. |
-| [`shell/`](shell/) | Embedded terminal (xterm.js). |
-| [`perfui/`](perfui/) | Performance HUD and logs. Lean Preact app. |
-| [`remote/`](remote/) | Remote desktop / stream client. Embed writes `dist/shared/remote.html`. |
-| [`tanit-chrome/`](tanit-chrome/) | Chrome MV3 extension (DOM inspect, native messaging). Details in [`tanit-chrome/README.md`](tanit-chrome/README.md). |
-| [`shared/`](shared/) | Cross-app source: host bridge, i18n, theme, UI kit, settings/search/chat/xblox helpers. |
-| [`native/`](native/) | Small C helpers for native sample windows (theme / translucency). Not a web app. |
+| Path | npm name | Role |
+|------|----------|------|
+| [`chat-next/`](chat-next/) | `@polymech/chat-next` | Chat panel. Also builds the Chrome side panel (`--env chrome`). |
+| [`viewer-next/`](viewer-next/) | `@polymech/viewer-next` | File viewer workbench, plus per-kind slices (page, text, PDF, 3D, video, audio, base). |
+| [`settings/`](settings/) | `@polymech/settings` | Settings, setup wizard, services, devices, custom commands. |
+| [`search/`](search/) | `@polymech/search` | Search UI. Shared widget lives in [`shared/search/`](shared/search/). |
+| [`xblox/`](xblox/) | `@polymech/xblox` | Block / flow editor. |
+| [`shell/`](shell/) | `@polymech/shell` | Embedded terminal (xterm.js). |
+| [`perfui/`](perfui/) | `@polymech/perfui` | Performance HUD and logs. Lean Preact app. |
+| [`remote/`](remote/) | `@polymech/remote` | Remote desktop / stream client. Embed writes `dist/shared/remote.html`. |
+| [`tanit-chrome/`](tanit-chrome/) | `@polymech/tanit-chrome` | Chrome MV3 extension (DOM inspect, native messaging). Details in [`tanit-chrome/README.md`](tanit-chrome/README.md). |
+| [`shared/`](shared/) | — | Cross-app source: host bridge, i18n, theme, UI kit, settings/search/chat/xblox helpers. Not an npm package. |
+| [`native/`](native/) | — | Small C helpers for native sample windows (theme / translucency). Not a web app. |
 
-Each web app is a private npm package (`@polymech/…`). Install and run scripts **inside that app folder**. There is no workspace root `package.json` here.
+Each web app is a private npm package named after its folder (`@polymech/<folder>`). Install and run scripts **inside that app folder**. There is no workspace root `package.json` here. `shared/` and `native/` are not npm packages.
 
 ## Shared patterns
 
@@ -172,4 +172,4 @@ npm run build:tanit-chrome
 - **perfui** — Preact directly (`@shared` alias). No Tailwind pipeline.
 - **tanit-chrome** — unpacked extension; native host registration is documented in that folder’s README.
 
-Several per-app `README.md` files still describe an older `@polymech/ui-next` sandbox. Treat this file and the Rspack configs as the source of truth for how the apps are built today.
+Each package README covers that app's scripts, layout, and host contract. Shared import rules are in [`shared/readme.md`](shared/readme.md).

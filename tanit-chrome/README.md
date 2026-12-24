@@ -1,6 +1,18 @@
 # Tanit Chrome extension
 
+Package: `@polymech/tanit-chrome`.
+
 Local Manifest V3 scaffold for the Tanit DOM inspector.
+
+Local package (this folder):
+
+```text
+npm install
+npm run build
+npm run watch
+```
+
+Repo overview: [`../Readme.md`](../Readme.md).
 
 ## Icons
 

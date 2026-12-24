@@ -168,3 +168,5 @@ Likely shape when we test this:
 - **Trigger config** per surface, e.g. `{ prefix: "@", minLength: 2 }` or `{ prefix: "/", minLength: 1 }`.
 
 Playground (`/playground`) is the right place to prototype alternate triggers once we add a `querySlot` / `renderQuery` hook to `SearchWidget`.
+
+The Tanit search app ([`../../search`](../../search/README.md)) uses `preset="full"`. Playground lives at `/playground` in that app.

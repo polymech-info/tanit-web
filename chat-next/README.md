@@ -1,70 +1,57 @@
-# `@polymech/ui-next`
+# chat-next
 
-A focused **proof-of-concept** for the next Polymech web shell: **React 18**, **TypeScript**, **native ESM**, and **TanStack Router** with patterns we intend to use when migrating away from React Router v6.
+Tanit chat UI (`@polymech/chat-next`). Built with Rspack, Preact compat, TanStack Router, and [`../shared`](../shared/).
 
-This package is a sandbox, not a published library. It exists so we can **try routing, typing, and UX behaviors in isolation** before rolling them into production apps such as `pm-pics` or shared bundles like `@polymech/ecommerce`.
+Hosts:
 
----
+| Host | Build | Entry HTML |
+|------|--------|------------|
+| Browser dev | `npm run dev` | `index.html` on port **5188** |
+| WebView embed | `npm run build:embed` | `chat.html` → `dist/bundles/chat/` |
+| Chrome side panel | `npm run build:chrome` | `side-panel.html` → `dist/extension/tanit-chrome/` |
 
-## Why this stack
+`VITE_CHAT_HOST` is `dev`, `webview`, or `chrome`. A fourth mode, `web`, is for compiling this source into another host app (`registerWebChatTransport`).
 
-| Capability | What we gain |
-|------------|----------------|
-| **Static route tree + typed links** | Invalid routes and broken `to` values surface at compile time instead of in QA. |
-| **`validateSearch` + Zod** | Query strings for tabs, filters, and view modes are parsed and typed once on the route. |
-| **Loaders** | Data can load with the route, reducing `useEffect` + client fetch waterfalls on big pages. |
-| **Scroll restoration** | First-class support via `createRouter({ scrollRestoration: true })`, with demos that prove behavior—including **lazy-split** route chunks. |
-| **Router subscriptions** | `router.subscribe('onResolved', …)` gives a single place for analytics and instrumentation. |
-
-The detailed mapping from React Router habits to TanStack APIs lives in [`src/examples/migration/MIGRATION_EXAMPLES.md`](src/examples/migration/MIGRATION_EXAMPLES.md).
-
----
-
-## Quick start
-
-This workspace uses **npm** for this package (no pnpm required here).
+## Develop
 
 ```bash
-cd packages/ui-next
+cd chat-next
 npm install
 npm run dev
 ```
 
-Open the app and use the header or **`/examples`** to walk through interactive migration examples (dynamic params, splat, typed search, loaders, redirects, 404, scroll proofs, lazy routes). For the **widget registry, plugins, and extension slots** scaffold (aligned with `packages/ui/docs/widgets-api.md`), open **`/examples/widgets-system`** or browse [`src/widgets/`](src/widgets/index.ts).
+Demo route: `npm run dev:demo` opens `/chat/demo`.
 
-```bash
-npm run build    # tsc --noEmit && rspack build
-npm run preview  # production build preview
+Optional compile-time flags (see [`.env.example`](.env.example)):
+
+- `VITE_HAS_AGENTFLOW` — Agent-flow Chat / Log tabs
+- `VITE_HAS_SESSION_REPORT` — Session Report tab
+
+## Scripts
+
+```text
+npm run dev
+npm run dev:embed
+npm run build            # tsc --noEmit && rspack build
+npm run build:embed
+npm run build:chrome
+npm run test:stream
+npm run css:web-host     # regenerate web-host CSS for embedding chat in other pages
 ```
 
----
+Parent Tanit repo: `npm run update:chat` (embed + signed `chat.pmbundle`). Chrome: `npm run build:tanit-chrome`.
 
-## Project layout
+## Layout
 
 | Path | Purpose |
 |------|---------|
-| [`src/router.tsx`](src/router.tsx) | Root layout, `createRouter`, scroll restoration, global 404 |
-| [`src/main.tsx`](src/main.tsx) | `RouterProvider`, dev-only `router.subscribe` stub for analytics |
-| [`src/examples/migration/`](src/examples/migration/) | Runnable demos + [`MIGRATION_EXAMPLES.md`](src/examples/migration/MIGRATION_EXAMPLES.md) |
-| [`src/widgets/`](src/widgets/index.ts) | Widget registry, `PluginManager`, `PluginAPI`, hooks, `ExtensionSlot`; demo at `/examples/widgets-system` · [Architecture diagrams](docs/widgets.md) |
-| [`rspack.config.js`](rspack.config.js) | Rspack development, production, and native embed builds |
-| [`tsconfig.json`](tsconfig.json) | TypeScript configuration using `bundler` module resolution |
+| [`src/main.tsx`](src/main.tsx) | Boot: host API, theme, i18n, router |
+| [`src/embed.tsx`](src/embed.tsx) | Embed entry (`import "@/main"`) |
+| [`src/router.tsx`](src/router.tsx) | `/`, `/chat`, `/chat/$sessionId`, plus `chat.html` / `side-panel.html` |
+| [`src/chat/`](src/chat/) | Home, session view, host navigation |
+| [`src/pm-chat/`](src/pm-chat/) | Transcript, composer, workflows, Chrome helpers |
+| [`rspack.config.js`](rspack.config.js) | Dev, embed, and Chrome builds |
 
----
+Shared pieces: [`../shared/chat`](../shared/chat/), [`../shared/web/hostBridge.ts`](../shared/web/hostBridge.ts), [`../shared/i18n`](../shared/i18n/).
 
-## What “compelling” looks like here
-
-- **Scroll restoration**: `/examples/scroll-restoration` uses a live `window.scrollY` HUD. Scroll, navigate away, hit **Back**—position is restored, not reset to zero.
-- **Lazy route + same restoration**: `/examples/lazy-scroll-restoration` loads UI from a **separate JS chunk** (`lazyRouteComponent` + dynamic `import`). Production builds list a dedicated `LazyScrollRestorationChunk-*.js` asset; scroll behavior matches the non-lazy demo.
-
----
-
-## Relationship to the monorepo
-
-`@polymech/ui-next` is a **`packages/*`** workspace member. Host applications may stay on their current router until migration phases are scheduled; this package does not replace them—it **informs** the migration plan with working code and checklists.
-
----
-
-## License
-
-Private to the Polymech monorepo; not published to npm.
+Repo overview: [`../Readme.md`](../Readme.md).
