@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pair with this phone</title>
+  <title>Pair with this device</title>
   <style>
     :root { color-scheme: light dark; }
     body { font: 15px/1.45 system-ui, sans-serif; margin: 0; padding: 28px 20px; max-width: 36rem; }
@@ -17,8 +17,8 @@
   </style>
 </head>
 <body>
-  <h1>Pair with this phone</h1>
-  <p>This page uses this phone's Tanit account after the owner turns Chat on. Trust this phone once if the browser warns about the certificate.</p>
+  <h1>Pair with this device</h1>
+  <p>This page uses this device's Tanit account. A new browser starts with Basic chat for 1 hour. Trust this device once if the browser warns about the certificate.</p>
   <p>Certificate pin:</p>
   <p class="fp" id="fp"></p>
   <label for="name">Name for this browser</label>
@@ -29,36 +29,73 @@
     const TOKEN_KEY = "tanit.guest.token";
     const ID_KEY = "tanit.guest.id";
     const params = new URLSearchParams(location.search);
-    const hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
     const fp = (params.get("fp") || "").trim().toLowerCase();
-    const secret = (hash.get("secret") || "").trim();
-    try {
-      history.replaceState(null, "", location.pathname + (fp ? "?fp=" + encodeURIComponent(fp) : ""));
-    } catch (e) {}
+    function readSecret() {
+      const hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+      return (hash.get("secret") || "").trim();
+    }
+    let secret = readSecret();
+    function hideSecret() {
+      try {
+        history.replaceState(null, "", location.pathname + (fp ? "?fp=" + encodeURIComponent(fp) : ""));
+      } catch (e) {}
+    }
+    hideSecret();
     const fpEl = document.getElementById("fp");
     const errEl = document.getElementById("err");
     const go = document.getElementById("go");
     fpEl.textContent = fp || "(missing)";
     function fail(msg) { errEl.textContent = msg; }
-    if (!/^[0-9a-f]{64}$/.test(fp) || !secret) {
-      fail("This address is missing the pin or the pairing secret.");
-      go.disabled = true;
+    function ready() {
+      if (!/^[0-9a-f]{64}$/.test(fp) || !secret) {
+        fail("This address is missing the pin or the pairing secret.");
+        go.disabled = true;
+        return;
+      }
+      fail("");
+      go.disabled = false;
     }
+    ready();
     try {
-      if (sessionStorage.getItem(TOKEN_KEY)) location.replace("/");
+      if (secret) sessionStorage.removeItem(TOKEN_KEY);
+      else if (sessionStorage.getItem(TOKEN_KEY)) location.replace("/");
     } catch (e) {}
+    window.addEventListener("hashchange", () => {
+      const next = readSecret();
+      if (!next) return;
+      secret = next;
+      hideSecret();
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      ready();
+    });
+    function idKey() {
+      return fp ? ID_KEY + "." + fp : ID_KEY;
+    }
+    function validId(value) {
+      return /^web-[A-Za-z0-9._:-]{1,60}$/.test(value || "");
+    }
     function deviceId() {
+      const key = idKey();
       try {
-        const held = sessionStorage.getItem(ID_KEY);
-        if (held && /^web-[A-Za-z0-9._:-]{1,60}$/.test(held)) return held;
+        const held = localStorage.getItem(key) || sessionStorage.getItem(ID_KEY);
+        if (validId(held)) {
+          localStorage.setItem(key, held);
+          sessionStorage.setItem(ID_KEY, held);
+          return held;
+        }
       } catch (e) {}
       const raw = Array.from(crypto.getRandomValues(new Uint8Array(12)))
         .map((b) => b.toString(16).padStart(2, "0")).join("");
       const id = "web-" + raw;
-      try { sessionStorage.setItem(ID_KEY, id); } catch (e) {}
+      try {
+        localStorage.setItem(key, id);
+        sessionStorage.setItem(ID_KEY, id);
+      } catch (e) {}
       return id;
     }
     go.addEventListener("click", async () => {
+      const latest = readSecret();
+      if (latest) secret = latest;
       fail("");
       go.disabled = true;
       try {
@@ -78,14 +115,14 @@
           return;
         }
         if (json.fingerprint && String(json.fingerprint).toLowerCase() !== fp) {
-          fail("The phone certificate pin does not match this address.");
+          fail("The certificate pin does not match this address.");
           go.disabled = false;
           return;
         }
         sessionStorage.setItem(TOKEN_KEY, String(json.token));
         location.replace("/");
       } catch (e) {
-        fail("Could not reach this phone.");
+        fail("Could not reach this device.");
         go.disabled = false;
       }
     });

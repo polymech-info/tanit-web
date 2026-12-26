@@ -9,6 +9,7 @@ import { hasWebProviderHost, postHost } from "./hostBridge";
 import { t } from "./i18n.js";
 import { buildTranscriptMarkdown, collectTranscriptReportArtifacts } from "./chatTurnFormat";
 import { ReportAiDialog } from "./ReportAiDialog";
+import { useChatRootCompact } from "./chatLayout";
 import { computeFilmstripShown, usePmChatStore } from "./pmChatStore";
 import {
   IconBrain,
@@ -303,18 +304,22 @@ function FilmstripToggleButton() {
 function PastSessionsToggleButton() {
   const enabled = usePmChatStore((s) => s.embedFeatures.pastSessions);
   const pastSessionsOpen = usePmChatStore((s) => s.pastSessionsOpen);
+  const sidebarDrawerOpen = usePmChatStore((s) => s.sidebarDrawerOpen);
   const togglePastSessions = usePmChatStore((s) => s.togglePastSessions);
+  const toggleSidebarDrawer = usePmChatStore((s) => s.toggleSidebarDrawer);
+  const compact = useChatRootCompact();
   if (!enabled) return null;
+  const open = compact ? sidebarDrawerOpen : pastSessionsOpen;
   return (
     <button
       type="button"
       id="pm-past-sessions"
-      className={`pm-icon-btn${pastSessionsOpen ? " text-blue-600 dark:text-blue-300" : ""}`}
-      title={pastSessionsOpen ? t("btnPastSessionsHide") : t("btnPastSessionsShow")}
-      aria-pressed={pastSessionsOpen}
-      onClick={() => togglePastSessions()}
+      className={`pm-icon-btn${open ? " text-blue-600 dark:text-blue-300" : ""}`}
+      title={open ? t("btnPastSessionsHide") : t("btnPastSessionsShow")}
+      aria-pressed={open}
+      onClick={() => (compact ? toggleSidebarDrawer() : togglePastSessions())}
     >
-      <span className="sr-only">{pastSessionsOpen ? t("btnPastSessionsHide") : t("btnPastSessionsShow")}</span>
+      <span className="sr-only">{open ? t("btnPastSessionsHide") : t("btnPastSessionsShow")}</span>
       <IconPastSessions />
     </button>
   );
@@ -568,7 +573,7 @@ export function ChatToolbar({ pixlwizAuthEnabled, chromeAuth }: ChatToolbarProps
   return (
     <div
       ref={toolbarRef}
-      className="flex shrink-0 flex-wrap items-center gap-2 bg-slate-50/90 px-2 py-1 text-xs text-slate-600 dark:bg-surface-dark/95 dark:text-slate-400"
+      className="flex shrink-0 flex-wrap items-center gap-2 bg-slate-50/90 px-2 py-1.5 text-[13px] text-slate-600 dark:bg-surface-dark/95 dark:text-slate-400"
       role="region"
       aria-label={t("chatToolbarAria")}
     >

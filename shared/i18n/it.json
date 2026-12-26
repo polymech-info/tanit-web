@@ -123,6 +123,8 @@
   "svcNodeHttp": "Porta HTTP",
   "svcNodeTls": "Porta TLS",
   "svcNodeSave": "Salva nodo",
+  "svcNodeRemoteInput": "Consenti input remoto",
+  "svcNodeRemoteInputHelp": "Abilita il controllo di puntatore e tastiera su questo nodo. Ogni dispositivo associato richiede comunque Input remoto attivo in Dispositivi.",
   "svcMcpTitle": "Server MCP",
   "svcMcpHelp": "Strumenti per applicazioni IA esterne",
   "svcDriveTitle": "Tanit Drive",

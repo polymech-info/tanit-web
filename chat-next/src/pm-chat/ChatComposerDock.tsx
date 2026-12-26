@@ -252,7 +252,7 @@ function LiveLiveStrip() {
           <>
             <button
               type="button"
-              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded ${
+              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded ${
                 micMuted
                   ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                   : "text-emerald-800 hover:bg-emerald-100 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
@@ -267,7 +267,7 @@ function LiveLiveStrip() {
             {source ? (
               <button
                 type="button"
-                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded ${
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded ${
                   videoOn
                     ? "text-emerald-800 hover:bg-emerald-100 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
                     : "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
@@ -334,12 +334,12 @@ function SelectedTextPill() {
       <span className="min-w-0 flex-1 truncate text-xs text-slate-600 dark:text-slate-300">{preview}</span>
       <button
         type="button"
-        className="pm-icon-btn h-5 w-5 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+        className="pm-icon-btn shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
         title={t("selectedTextClear")}
         aria-label={t("selectedTextClear")}
         onClick={() => dismiss()}
       >
-        <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
@@ -1023,7 +1023,7 @@ export function ChatComposerDock({ panelBoundaryRef }: { panelBoundaryRef?: RefO
               focusRequestToken={collect.focusRequestToken}
               placeholder={t("inputPlaceholder")}
               resized={Boolean(inputMinPx)}
-              className={`pm-composer-input text-sm leading-normal${inputMinPx ? " min-h-0 flex-1" : ""}`}
+              className={`pm-composer-input text-[15px] leading-normal${inputMinPx ? " min-h-0 flex-1" : ""}`}
             />
           </div>
 

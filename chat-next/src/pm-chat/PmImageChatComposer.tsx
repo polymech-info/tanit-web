@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { DEMO_SESSION_ID } from "@/chat/demoSession";
 
@@ -17,7 +17,7 @@ import {
 } from "./hostBridge";
 import { ensureMarkdownConfigured } from "./markdownSetup";
 import { isTestStripDevActive, loadTestStripPaths } from "./testStripDev";
-import { usePastSessionsAutoCollapse } from "./chatLayout";
+import { useChatCompact, usePastSessionsAutoCollapse, useSidebarDrawerSwipe } from "./chatLayout";
 import { chatCredit } from "@pm/shared/providers/chatProviderClient";
 import { computeFilmstripShown, usePmChatStore } from "./pmChatStore";
 import { getChromeHostLink, isChromeChatHost, subscribeChromeHostLink } from "./chatHost";
@@ -114,16 +114,48 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
   const voiceInputEnabled = usePmChatStore((s) => s.embedFeatures.voiceInput);
   const entries = usePmChatStore((s) => s.entries);
   const pastSessionsOpen = usePmChatStore((s) => s.pastSessionsOpen);
+  const sidebarDrawerOpen = usePmChatStore((s) => s.sidebarDrawerOpen);
+  const setSidebarDrawerOpen = usePmChatStore((s) => s.setSidebarDrawerOpen);
   const sessionHydrateNonce = usePmChatStore((s) => s.sessionHydrateNonce);
   const togglePastSessions = usePmChatStore((s) => s.togglePastSessions);
   const [sidebarOverlayOpen, setSidebarOverlayOpen] = useState(false);
+  const [drawerDragPx, setDrawerDragPx] = useState<number | null>(null);
   const chatRootRef = useRef<HTMLDivElement>(null);
   const chatPanelRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const loadedEntriesSigRef = useRef("");
   usePastSessionsAutoCollapse(chatRootRef);
+  const compactShell = useChatCompact(chatRootRef);
 
-  const showPermanentSidebar = pastSessionsEnabled && pastSessionsOpen;
-  const showPeek = pastSessionsEnabled && !pastSessionsOpen;
+  const showPermanentSidebar = pastSessionsEnabled && pastSessionsOpen && !compactShell;
+  const showPeek = pastSessionsEnabled && !pastSessionsOpen && !compactShell;
+  const showMobileDrawer = pastSessionsEnabled && compactShell;
+  const drawerVisible = showMobileDrawer && (sidebarDrawerOpen || drawerDragPx !== null);
+
+  useSidebarDrawerSwipe({
+    enabled: showMobileDrawer,
+    open: sidebarDrawerOpen,
+    rootRef: chatRootRef,
+    drawerRef,
+    onOpen: () => setSidebarDrawerOpen(true),
+    onClose: () => setSidebarDrawerOpen(false),
+    onDrag: setDrawerDragPx,
+  });
+
+  useEffect(() => {
+    if (!compactShell && sidebarDrawerOpen) setSidebarDrawerOpen(false);
+  }, [compactShell, sidebarDrawerOpen, setSidebarDrawerOpen]);
+
+  useEffect(() => {
+    if (!sidebarDrawerOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setSidebarDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sidebarDrawerOpen, setSidebarDrawerOpen]);
 
   useEffect(() => {
     ensureMarkdownConfigured();
@@ -611,7 +643,7 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
     >
       {/* Permanent sidebar: pinned open */}
       {showPermanentSidebar ? <PastSessionsSidebar currentSessionId={sessionId} auth={pixlwizAuth} /> : null}
-      {/* Peek overlay: when unpinned */}
+      {/* Peek overlay: when unpinned on a wide shell */}
       {showPeek ? (
         <div
           className="pm-sidebar-peek"
@@ -646,6 +678,51 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
               onPresetApplied={() => setSidebarOverlayOpen(false)}
             />
           </div>
+        </div>
+      ) : null}
+      {showMobileDrawer ? (
+        <div
+          className="pm-sidebar-drawer-root"
+          data-open={sidebarDrawerOpen ? "true" : "false"}
+          data-dragging={drawerDragPx !== null ? "true" : "false"}
+        >
+          <div className="pm-sidebar-drawer-edge" aria-hidden />
+          {sidebarDrawerOpen ? (
+            <button
+              type="button"
+              className="pm-sidebar-drawer-backdrop"
+              aria-label={t("pastSessionsCollapseTip")}
+              onClick={() => setSidebarDrawerOpen(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              className="pm-sidebar-peek__trigger"
+              title={t("btnPastSessionsShow")}
+              aria-label={t("btnPastSessionsShow")}
+              aria-expanded={false}
+              onClick={() => setSidebarDrawerOpen(true)}
+            >
+              <span className="pm-sidebar-peek__gear" aria-hidden>
+                <IconChevLeft />
+              </span>
+            </button>
+          )}
+          {drawerVisible ? (
+            <div
+              ref={drawerRef}
+              className="pm-sidebar-drawer"
+              style={{ "--pm-drawer-drag": `${drawerDragPx ?? 0}px` } as CSSProperties}
+            >
+              <PastSessionsSidebar
+                currentSessionId={sessionId}
+                variant="overlay"
+                auth={pixlwizAuth}
+                onClose={() => setSidebarDrawerOpen(false)}
+                onPresetApplied={() => setSidebarDrawerOpen(false)}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
       <div ref={chatPanelRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

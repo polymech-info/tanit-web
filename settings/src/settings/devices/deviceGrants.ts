@@ -9,6 +9,7 @@ export type PairedDevice = {
   vfs?: string;
   audio?: string;
   video?: string;
+  inputControl?: string;
   chat?: string;
   tools?: string;
   wake?: string;
@@ -20,7 +21,14 @@ export type PairedDevice = {
   /** Dial hosts, without scheme or port. */
   addresses?: string[];
   revoked?: boolean;
+  guest?: boolean;
+  networks?: string[];
+  sharePreset?: string;
+  chatUntil?: number;
 };
+
+export type LanNetwork = { cidr: string; kind?: string; address?: string };
+export type SharePreset = { id: string; name: string; chat?: boolean; path_tools?: boolean; mcp?: boolean };
 
 function hostOf(value: string): string {
   const raw = value.trim();
@@ -59,6 +67,7 @@ export type DeviceGrant = {
   vfs: FolderGrant;
   audio: CapGrant;
   video: CapGrant;
+  inputControl: CapGrant;
   chat: CapGrant;
   tools: CapGrant;
   wake: CapGrant;
@@ -78,12 +87,13 @@ function folderGrant(device: PairedDevice): FolderGrant {
   return Array.isArray(device.scopes) && device.scopes.includes("files") ? "write" : "off";
 }
 
-function capGrant(device: PairedDevice, key: "audio" | "video" | "chat" | "tools" | "wake"): CapGrant {
+function capGrant(device: PairedDevice, key: "audio" | "video" | "inputControl" | "chat" | "tools" | "wake"): CapGrant {
   const level = (device[key] || "").trim();
   if (level === "ask" || level === "on" || level === "off") return level;
   if (level === "use") return "on";
   const scopes = Array.isArray(device.scopes) ? device.scopes : [];
-  return scopes.includes(key) ? "on" : "off";
+  const scopeKey = key === "inputControl" ? "input.control" : key;
+  return scopes.includes(scopeKey) ? "on" : "off";
 }
 
 function searchGrant(device: PairedDevice): SearchGrant {
@@ -97,6 +107,7 @@ export function grantOf(device: PairedDevice): DeviceGrant {
     vfs: folderGrant(device),
     audio: capGrant(device, "audio"),
     video: capGrant(device, "video"),
+    inputControl: capGrant(device, "inputControl"),
     chat: capGrant(device, "chat"),
     tools: capGrant(device, "tools"),
     wake: capGrant(device, "wake"),
@@ -106,4 +117,8 @@ export function grantOf(device: PairedDevice): DeviceGrant {
 
 export function deviceLabel(device: PairedDevice): string {
   return (device.name || "").trim() || device.id;
+}
+
+export function isGuestDevice(device: PairedDevice): boolean {
+  return !!device.guest || device.id.startsWith("web-");
 }

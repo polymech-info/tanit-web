@@ -678,6 +678,8 @@ export type PmChatStore = {
   /** Bumped to force the current session to reload from the host. */
   sessionHydrateNonce: number;
   pastSessionsOpen: boolean;
+  /** Compact-shell sessions drawer. Not persisted; pin state stays on desktop. */
+  sidebarDrawerOpen: boolean;
   /** Host compile flags + optional dev overrides (`window.__PM_DEV_EMBED_FEATURES`). */
   embedFeatures: EmbedFeatures;
   /** Merge embed UI flags (sidebar / filmstrip / voice / …). */
@@ -827,6 +829,8 @@ export type PmChatStore = {
   bumpSessionHydrate: () => void;
   setPastSessionsOpen: (open: boolean) => void;
   togglePastSessions: () => void;
+  setSidebarDrawerOpen: (open: boolean) => void;
+  toggleSidebarDrawer: () => void;
   toggleShowToolCalls: () => void;
   toggleFilmstrip: () => void;
   setFilmstripAddOpen: (open: boolean, target?: FilmstripAddTarget) => void;
@@ -1113,6 +1117,7 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
   hostActiveSessionId: "",
   sessionHydrateNonce: 0,
   pastSessionsOpen: readPastSessionsOpen(),
+  sidebarDrawerOpen: false,
   embedFeatures: defaultEmbedFeatures(),
   showToolCalls: readShowToolCalls(),
   filmstripMode: loadFilmstripMode(),
@@ -2421,6 +2426,15 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
   togglePastSessions() {
     if (!get().embedFeatures.pastSessions) return;
     get().setPastSessionsOpen(!get().pastSessionsOpen);
+  },
+
+  setSidebarDrawerOpen(open: boolean) {
+    set((s) => (s.sidebarDrawerOpen === open ? s : { sidebarDrawerOpen: open }));
+  },
+
+  toggleSidebarDrawer() {
+    if (!get().embedFeatures.pastSessions) return;
+    get().setSidebarDrawerOpen(!get().sidebarDrawerOpen);
   },
 
   toggleShowToolCalls() {

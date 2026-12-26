@@ -1534,7 +1534,7 @@ function TranscriptRow({
   const metaContent =
     showTrace && (showMetaTime || userUsageHeader) ? (
       <div
-        className="pm-bubble-meta flex-1 text-[10px] leading-tight tabular-nums"
+        className="pm-bubble-meta flex-1 text-[11px] leading-tight tabular-nums"
       >
         {showMetaTime ? <span>{formatChatRelativeTime(e.ts!, nowMs)}</span> : null}
         {userUsageHeader ? (

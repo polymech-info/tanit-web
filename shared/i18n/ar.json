@@ -77,6 +77,8 @@
   "svcNodeHttp": "منفذ HTTP",
   "svcNodeTls": "منفذ TLS",
   "svcNodeSave": "حفظ العقدة",
+  "svcNodeRemoteInput": "السماح بالإدخال عن بُعد",
+  "svcNodeRemoteInputHelp": "تفعيل التحكم بالمؤشر ولوحة المفاتيح على هذه العقدة. لا يزال كل جهاز مقترن يحتاج إلى تفعيل الإدخال عن بُعد في الأجهزة.",
   "svcMcpTitle": "خادم MCP",
   "svcMcpHelp": "أدوات لتطبيقات الذكاء الخارجية",
   "svcDriveTitle": "Tanit Drive",

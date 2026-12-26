@@ -160,6 +160,14 @@ export function ServiceConfiguration({
               onTls={(lanPort) => (id === "node" ? onNode({ lanPort }) : onAgent({ lanPort }))}
             />
           )}
+          {id === "node" ? (
+            <CheckRow
+              label={tr.svcNodeRemoteInput}
+              description={tr.svcNodeRemoteInputHelp}
+              checked={node.remoteInput}
+              onChange={(remoteInput) => onNode({ remoteInput })}
+            />
+          ) : null}
           {id === "agent" ? (
             <CheckRow
               label={tr.svcAgentLan}

@@ -134,11 +134,12 @@ async function streamChat(
 }
 
 function waitingForOwner(res: Response, body: unknown): boolean {
-  if (res.status !== 403) return false;
   const json = body && typeof body === "object" ? (body as { code?: unknown; error?: unknown }) : {};
   const code = String(json.code || "");
   const err = json.error;
   const message = typeof err === "string" ? err : String((err as { message?: unknown } | undefined)?.message || "");
+  if (res.status === 404 && (code === "ENOTFOUND" || /not on this device/i.test(message))) return true;
+  if (res.status !== 403) return false;
   return code === "ENETWORK" || code === "EGRANT" || /not granted/i.test(message);
 }
 

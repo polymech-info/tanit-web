@@ -1,4 +1,4 @@
-const cls = "h-3.5 w-3.5 flex-shrink-0";
+const cls = "h-4 w-4 flex-shrink-0";
 
 export function IconPastSessions() {
   return (

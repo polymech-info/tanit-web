@@ -82,6 +82,8 @@
   "svcNodeHttp": "HTTP 端口",
   "svcNodeTls": "TLS 端口",
   "svcNodeSave": "保存节点",
+  "svcNodeRemoteInput": "允许远程输入",
+  "svcNodeRemoteInputHelp": "在此节点上启用指针和键盘控制。每个已配对设备仍需在“设备”中开启“远程输入”权限。",
   "svcMcpTitle": "MCP 服务器",
   "svcMcpHelp": "供外部 AI 应用使用的工具",
   "svcDriveTitle": "Tanit Drive",

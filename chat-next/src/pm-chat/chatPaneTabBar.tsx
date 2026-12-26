@@ -5,7 +5,7 @@ import { t } from "./i18n.js";
 export type ChatPaneTab = "chat" | "log" | "report" | "debug";
 
 function tabClass(active: boolean): string {
-  return `relative px-3 py-1.5 text-xs font-medium transition-colors ${
+  return `relative px-3 py-1.5 text-[13px] font-medium transition-colors ${
     active
       ? "text-slate-900 dark:text-slate-100 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-t after:bg-slate-700 dark:after:bg-slate-300"
       : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
@@ -69,7 +69,7 @@ export function ChatPaneTabBar({
           }}
         >
           <svg
-            className={`h-3.5 w-3.5${reloading ? " animate-spin" : ""}`}
+            className={`h-4 w-4${reloading ? " animate-spin" : ""}`}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

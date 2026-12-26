@@ -46,7 +46,7 @@ function SidebarChromePromptSection({ onPresetApplied }: { onPresetApplied?: () 
       <div className="flex min-w-0 items-stretch">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left text-[13px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
+          className="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left text-[14px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
           aria-expanded={open}
           onClick={() => persistOpen(!open)}
         >
@@ -57,7 +57,7 @@ function SidebarChromePromptSection({ onPresetApplied }: { onPresetApplied?: () 
         </button>
         <button
           type="button"
-          className="pm-icon-btn mx-1 h-6 w-6 flex-shrink-0 self-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
+          className="pm-icon-btn mx-1 flex-shrink-0 self-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
           title={t("chromePromptEditTip")}
           onClick={() => openEditor()}
         >
@@ -135,7 +135,7 @@ function SidebarPresetsSection({ onPresetApplied }: { onPresetApplied?: () => vo
     <div className="border-t border-slate-200 dark:border-surface-mute">
       <button
         type="button"
-        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[13px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
+        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[14px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
         aria-expanded={open}
         onClick={() => persistOpen(!open)}
       >
@@ -154,7 +154,7 @@ function SidebarPresetsSection({ onPresetApplied }: { onPresetApplied?: () => vo
               </div>
               <button
                 type="button"
-                className="pm-icon-btn h-6 w-6 flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
+                className="pm-icon-btn flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
                 title={t("qaEditTip")}
                 onClick={() => openQaModal()}
               >
@@ -191,7 +191,7 @@ function SidebarPresetsSection({ onPresetApplied }: { onPresetApplied?: () => vo
               </div>
               <button
                 type="button"
-                className="pm-icon-btn h-6 w-6 flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
+                className="pm-icon-btn flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
                 title={t("qaDesignEditTip")}
                 onClick={() => openDesignPresetModal()}
               >
@@ -238,7 +238,7 @@ function SidebarPresetsSection({ onPresetApplied }: { onPresetApplied?: () => vo
               </div>
               <button
                 type="button"
-                className="pm-icon-btn h-6 w-6 flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
+                className="pm-icon-btn flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
                 title={t("qaResizeEditTip")}
                 onClick={() => openResizePresetModal()}
               >
@@ -308,7 +308,7 @@ function SidebarVideoStylesSection({ onPresetApplied }: { onPresetApplied?: () =
       <div className="flex items-center gap-0.5">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left text-[13px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
+          className="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left text-[14px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
           aria-expanded={open}
           onClick={() => persistOpen(!open)}
         >
@@ -319,7 +319,7 @@ function SidebarVideoStylesSection({ onPresetApplied }: { onPresetApplied?: () =
         </button>
         <button
           type="button"
-          className="pm-icon-btn mr-1 h-6 w-6 flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
+          className="pm-icon-btn mr-1 flex-shrink-0 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100"
           title={t("qaVideoStyleEditTip")}
           onClick={() => openVideoStyleKit(true)}
         >
@@ -387,7 +387,7 @@ function SidebarAgentInjectsSection({ onPresetApplied }: { onPresetApplied?: () 
     <div className="border-t border-slate-200 dark:border-surface-mute">
       <button
         type="button"
-        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[13px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
+        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[14px] font-semibold leading-snug tracking-wide text-slate-500 uppercase transition-colors hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-surface-mute/50"
         aria-expanded={open}
         onClick={() => persistOpen(!open)}
       >
@@ -480,10 +480,11 @@ export type PastSessionsSidebarProps = {
   currentSessionId: string;
   variant?: "permanent" | "overlay";
   onPresetApplied?: () => void;
+  onClose?: () => void;
   auth?: PixlwizAuthPayload | null;
 };
 
-export function PastSessionsSidebar({ currentSessionId, variant = "permanent", onPresetApplied, auth = null }: PastSessionsSidebarProps) {
+export function PastSessionsSidebar({ currentSessionId, variant = "permanent", onPresetApplied, onClose, auth = null }: PastSessionsSidebarProps) {
   const navigate = useNavigate();
   const togglePastSessions = usePmChatStore((s) => s.togglePastSessions);
   const pixlwizAuthEnabled = usePmChatStore((s) => s.embedFeatures.pixlwizAuth);
@@ -648,20 +649,23 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
         <button
           type="button"
           className="pm-icon-btn shrink-0"
-          title={isOverlay ? t("btnPastSessionsShow") : t("pastSessionsCollapseTip")}
-          aria-label={isOverlay ? t("btnPastSessionsShow") : t("pastSessionsCollapseTip")}
-          onClick={() => togglePastSessions()}
+          title={onClose || !isOverlay ? t("pastSessionsCollapseTip") : t("btnPastSessionsShow")}
+          aria-label={onClose || !isOverlay ? t("pastSessionsCollapseTip") : t("btnPastSessionsShow")}
+          onClick={() => (onClose ? onClose() : togglePastSessions())}
         >
-          {isOverlay ? <IconPastSessions /> : <IconChevLeft />}
+          {isOverlay && !onClose ? <IconPastSessions /> : <IconChevLeft />}
         </button>
       </div>
       {/* New button - fixed at top */}
       <div className="shrink-0">
         <button
           type="button"
-          className="block w-full truncate rounded-md border border-transparent px-1.5 py-1.5 text-left text-[13px] font-medium leading-snug text-slate-700 transition-colors hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-surface-dimmed/70 dark:hover:text-slate-50"
+          className="block w-full truncate rounded-md border border-transparent px-1.5 py-1.5 text-left text-[14px] font-medium leading-snug text-slate-700 transition-colors hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-surface-dimmed/70 dark:hover:text-slate-50"
           title={t("pastSessionsNewTip")}
-          onClick={() => void navigate({ to: "/chat/$sessionId", params: { sessionId: crypto.randomUUID() } })}
+          onClick={() => {
+            onClose?.();
+            void navigate({ to: "/chat/$sessionId", params: { sessionId: crypto.randomUUID() } });
+          }}
         >
           {t("pastSessionsNew")}
         </button>
@@ -678,7 +682,7 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
         {/* Sessions list */}
         <nav className="pm-scroll flex min-h-0 flex-col overflow-y-auto p-1">
           {rows.length === 0 ? (
-            <p className="px-1 py-1 text-center text-[13px] leading-snug text-slate-500 dark:text-slate-500">{t("pastSessionsEmpty")}</p>
+            <p className="px-1 py-1 text-center text-[14px] leading-snug text-slate-500 dark:text-slate-500">{t("pastSessionsEmpty")}</p>
           ) : (
             rows.map((s) => {
               const active = s.id === currentSessionId;
@@ -689,8 +693,9 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
                     params={{ sessionId: s.id }}
                     onClick={() => {
                       if (s.id === currentSessionId) usePmChatStore.getState().bumpSessionHydrate();
+                      onClose?.();
                     }}
-                    className={`block truncate rounded-md border px-1.5 py-1.5 pr-6 text-left text-[13px] leading-snug transition-colors ${
+                    className={`block truncate rounded-md border px-1.5 py-1.5 pr-6 text-left text-[14px] leading-snug transition-colors ${
                       active
                         ? "border-blue-400/45 bg-blue-50 font-semibold text-slate-950 shadow-sm dark:border-blue-500/35 dark:bg-blue-950/45 dark:text-slate-50"
                         : "border-transparent font-normal text-slate-700 hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-surface-dimmed/70 dark:hover:text-slate-50"

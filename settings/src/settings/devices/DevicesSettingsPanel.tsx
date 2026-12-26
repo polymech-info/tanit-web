@@ -14,7 +14,9 @@ import {
   deviceLabel,
   grantOf,
   type DeviceGrant,
+  type LanNetwork,
   type PairedDevice,
+  type SharePreset,
   type SharedFolder,
 } from "./deviceGrants";
 import "../services/services.css";
@@ -32,13 +34,19 @@ type PairOffer = {
   port?: number;
   fingerprint?: string;
   name?: string;
+  pairKind?: string;
 };
+
+type PairKind = "native" | "guest";
 
 export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNonce?: string }) {
   const tr = useT();
   const confirm = useConfirmDialog();
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [folders, setFolders] = useState<SharedFolder[]>([]);
+  const [networks, setNetworks] = useState<LanNetwork[]>([]);
+  const [presets, setPresets] = useState<SharePreset[]>([]);
+  const [pairKind, setPairKind] = useState<PairKind>("native");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,7 +71,12 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
     if (quiet && busyRef.current) return;
     if (!quiet) setBusy(true);
     try {
-      const data = await rpc<{ devices?: PairedDevice[]; folders?: SharedFolder[] }>("settingsDevicesGet");
+      const data = await rpc<{
+        devices?: PairedDevice[];
+        folders?: SharedFolder[];
+        networks?: LanNetwork[];
+        presets?: SharePreset[];
+      }>("settingsDevicesGet");
       const next = Array.isArray(data.devices) ? data.devices : [];
       const fresh = seenReady.current && watchingRef.current
         ? next.find((device) => !device.revoked && !seen.current.has(device.id))
@@ -71,6 +84,8 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
       seenReady.current = true;
       setDevices(next);
       setFolders(Array.isArray(data.folders) ? data.folders.filter((folder) => folder?.name) : []);
+      setNetworks(Array.isArray(data.networks) ? data.networks.filter((row) => row?.cidr) : []);
+      setPresets(Array.isArray(data.presets) ? data.presets.filter((row) => row?.id) : []);
       setSelectedId((current) => {
         if (fresh) return fresh.id;
         if (current && next.some((device) => device.id === current)) return current;
@@ -165,7 +180,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
     }
   }
 
-  async function saveGrant(device: PairedDevice, next: DeviceGrant, mounts?: string[]) {
+  async function saveGrant(device: PairedDevice, next: DeviceGrant, mounts?: string[], nextNetworks?: string[]) {
     setBusy(true);
     setError(null);
     try {
@@ -174,11 +189,13 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
         vfs: next.vfs,
         audio: next.audio,
         video: next.video,
+        inputControl: next.inputControl,
         chat: next.chat,
         tools: next.tools,
         wake: next.wake,
         search: next.search,
         ...(mounts !== undefined ? { mounts } : {}),
+        ...(nextNetworks !== undefined ? { networks: nextNetworks } : {}),
       });
       setDevices(Array.isArray(data.devices) ? data.devices : []);
       if (Array.isArray(data.folders))
@@ -238,9 +255,27 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
     }
   }
 
-  async function pair(pairHost = "") {
+  async function saveShare(device: PairedDevice, preset: string, nextNetworks: string[]) {
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await rpc<{ devices?: PairedDevice[] }>("settingsDevicesGrant", {
+        id: device.id,
+        sharePreset: preset,
+        networks: nextNetworks,
+      });
+      setDevices(Array.isArray(data.devices) ? data.devices : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pair(pairHost = "", kind: PairKind = pairKind) {
     if (requestingPair) return;
     const request = ++pairRequest.current;
+    setPairKind(kind);
     setRequestingPair(true);
     setWatching(false);
     setOffer(null);
@@ -248,7 +283,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
     setError(null);
     setLinkCopied(false);
     try {
-      const data = await rpc<PairOffer>("settingsDevicesPair", { pairHost });
+      const data = await rpc<PairOffer>("settingsDevicesPair", { pairHost, pairKind: kind });
       if (request !== pairRequest.current) return;
       if (!data.uri) throw new Error(tr.devicesLoadFailed);
       setOffer(data);
@@ -368,8 +403,11 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
           <button type="button" className="btn h-8" disabled={discovering} onClick={() => void discover()} aria-busy={discovering}>
             {tr.devicesDiscover}
           </button>
-          <button type="button" className="btn h-8" disabled={busy || requestingPair} onClick={() => void pair()}>
-            {requestingPair ? tr.loading : tr.devicesAdd}
+          <button type="button" className="btn h-8" disabled={busy || requestingPair} onClick={() => void pair("", "native")}>
+            {requestingPair && pairKind === "native" ? tr.loading : tr.devicesAdd}
+          </button>
+          <button type="button" className="btn h-8" disabled={busy || requestingPair} onClick={() => void pair("", "guest")}>
+            {requestingPair && pairKind === "guest" ? tr.loading : tr.devicesShareChat}
           </button>
         </div>
         <p className="pm-grants-toolbar-hint">{tr.devicesLinkHint}</p>
@@ -492,11 +530,14 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
                   device={selected}
                   grant={grant}
                   folders={folders}
+                  networks={networks}
+                  presets={presets}
                   nameDraft={nameDraft}
                   busy={busy}
                   onNameDraftChange={setNameDraft}
                   onRename={() => void rename(selected)}
-                  onGrantChange={(next, mounts) => void saveGrant(selected, next, mounts)}
+                  onGrantChange={(next, mounts, nextNetworks) => void saveGrant(selected, next, mounts, nextNetworks)}
+                  onShareChange={(preset, nextNetworks) => void saveShare(selected, preset, nextNetworks)}
                   onForget={() => void forget(selected)}
                   onPairAgain={() => void pairAgain(selected)}
                 />
@@ -522,11 +563,38 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
           setNote("");
         }}
       >
-        <AlertDialogContent className="max-h-[95vh] overflow-y-auto text-sm [overflow-wrap:anywhere]">
+        <AlertDialogContent className="pm-device-pair-dialog text-sm [overflow-wrap:anywhere]">
           <AlertDialogHeader>
-            <AlertDialogTitle>{tr.devicesAdd}{offer?.name ? ` · ${offer.name}` : ""}</AlertDialogTitle>
-            <AlertDialogDescription>{offer ? tr.devicesPairOpened : tr.loading}</AlertDialogDescription>
+            <AlertDialogTitle>
+              {(pairKind === "guest" ? tr.devicesShareChat : tr.devicesAdd)}
+              {offer?.name ? ` · ${offer.name}` : ""}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {offer ? (pairKind === "guest" ? tr.devicesPairOpenedGuest : tr.devicesPairOpened) : tr.loading}
+            </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="pm-device-pair-kinds" role="tablist" aria-label={tr.devicesAdd}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pairKind === "native"}
+              className={`btn h-8${pairKind === "native" ? " pm-btn-primary" : ""}`}
+              disabled={requestingPair}
+              onClick={() => void pair(offer?.host || "", "native")}
+            >
+              {tr.devicesPairNative}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pairKind === "guest"}
+              className={`btn h-8${pairKind === "guest" ? " pm-btn-primary" : ""}`}
+              disabled={requestingPair}
+              onClick={() => void pair(offer?.host || "", "guest")}
+            >
+              {tr.devicesPairGuest}
+            </button>
+          </div>
           {offer ? (
             <>
               {offer.addresses?.length ? (
@@ -536,7 +604,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
                     className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2"
                     value={offer.host}
                     disabled={offer.addresses.length === 1}
-                    onChange={(event) => void pair(event.currentTarget.value)}
+                    onChange={(event) => void pair(event.currentTarget.value, pairKind)}
                   >
                     {offer.addresses.map(({ host, adapter }) => (
                       <option key={host} value={host}>{adapter ? `${adapter} · ${host}` : host}</option>
@@ -548,9 +616,10 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
                 <img className="pm-device-pair-qr" alt="" src={`data:image/bmp;base64,${offer.imageData}`} />
               ) : null}
               <label className="pm-device-pair-field">
-                <span>{tr.devicesPairLink}</span>
+                <span>{pairKind === "guest" ? tr.devicesPairGuestLink : tr.devicesPairLink}</span>
                 <textarea className="pm-device-pair-link" readOnly rows={3} value={offer.uri} />
               </label>
+              {pairKind === "guest" ? <p className="m-0 text-xs text-muted-foreground">{tr.devicesPairGuestHint}</p> : null}
               {offer.fingerprint ? (
                 <p className="m-0 text-xs text-muted-foreground">
                   {tr.devicesPairFingerprint}: <code>{offer.fingerprint}</code>

@@ -123,6 +123,8 @@
   "svcNodeHttp": "Port HTTP",
   "svcNodeTls": "Port TLS",
   "svcNodeSave": "Enregistrer le nœud",
+  "svcNodeRemoteInput": "Autoriser la saisie à distance",
+  "svcNodeRemoteInputHelp": "Active le contrôle du pointeur et du clavier sur ce nœud. Chaque appareil jumelé doit toujours disposer de l'autorisation Saisie à distance dans Appareils.",
   "svcMcpTitle": "Serveur MCP",
   "svcMcpHelp": "Outils pour les applications d’IA externes",
   "svcDriveTitle": "Tanit Drive",

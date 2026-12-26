@@ -685,7 +685,7 @@ const devAgentServe = {
   scopes: "chat,files,tools,audio",
 };
 
-const devNodeServe = { port: 8092, lanPort: 8093, boundPort: 8093 };
+const devNodeServe = { port: 8092, lanPort: 8093, boundPort: 8093, remoteInput: false };
 const devMcpServe = { host: "127.0.0.1", port: 4444 };
 const devDriveServe = { letter: "T", home: true, homeLetter: "Z", logLevel: "info" };
 let devTrayStartup = false;

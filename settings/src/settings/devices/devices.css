@@ -50,9 +50,31 @@
   line-height: 1.45;
 }
 
+.pm-device-pair-dialog {
+  display: flex;
+  max-height: min(95vh, 40rem);
+  width: min(100%, 32rem);
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+
+.pm-device-pair-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.pm-device-detail-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
 .pm-device-pair-qr {
   justify-self: center;
-  width: min(100%, 224px, 32vh);
+  width: min(100%, 168px, 26vh);
   aspect-ratio: 1;
   image-rendering: pixelated;
   object-fit: contain;

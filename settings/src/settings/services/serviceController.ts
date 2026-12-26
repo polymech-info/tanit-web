@@ -39,6 +39,7 @@ export type NodeServe = {
   port: number;
   lanPort: number;
   boundPort: number;
+  remoteInput: boolean;
 };
 
 export type McpServe = {
@@ -93,6 +94,7 @@ export const DEFAULT_NODE: NodeServe = {
   port: 8092,
   lanPort: 8093,
   boundPort: 0,
+  remoteInput: false,
 };
 
 export const DEFAULT_MCP: McpServe = {
@@ -148,6 +150,7 @@ export function serviceCommandLines(
   if (id === "node") {
     const args = ["node", "serve", "--host", "127.0.0.1", "--port", String(node.port), "--lan"];
     if (node.lanPort > 0) args.push("--lan-port", String(node.lanPort));
+    if (node.remoteInput) args.push("--remote-input");
     return [cliLine("tanit-cli", args)];
   }
   if (id === "agent") {
@@ -593,7 +596,11 @@ export function useServiceController(rpc: Rpc) {
     savedMcp: savedMcp.current,
     savedDrive: savedDrive.current,
     agentDirty: agentDirty && !sameAgent(agent, savedAgent.current),
-    nodeDirty: nodeDirty && (node.port !== savedNode.current.port || node.lanPort !== savedNode.current.lanPort),
+    nodeDirty: nodeDirty && (
+      node.port !== savedNode.current.port
+      || node.lanPort !== savedNode.current.lanPort
+      || node.remoteInput !== savedNode.current.remoteInput
+    ),
     mcpDirty: mcpDirty && (mcp.host !== savedMcp.current.host || mcp.port !== savedMcp.current.port),
     driveDirty: driveDirty && (
       normalizeDriveLetter(drive.letter) !== savedDrive.current.letter
