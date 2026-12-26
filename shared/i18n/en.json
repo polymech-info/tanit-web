@@ -618,6 +618,8 @@
   "devicesGrantVideoHelp": "This device can watch this PC's camera. The picture is streamed, not saved here.",
   "devicesGrantInputControl": "Remote input",
   "devicesGrantInputControlHelp": "This device can move the pointer and type on this PC. Off by default.",
+  "devicesGrantCommands": "Commands",
+  "devicesGrantCommandsHelp": "This device can run catalogued Tanit commands on this PC. Off by default.",
   "devicesGrantSearch": "Library search",
   "devicesGrantSearchOnly": "Search only",
   "devicesGrantSearchOpen": "Search and open",

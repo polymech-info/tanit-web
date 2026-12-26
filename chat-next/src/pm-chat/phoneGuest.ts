@@ -6,9 +6,10 @@
 import type { ChatPresetRow } from "@pm/shared/providers/types";
 
 import { isWebChatHost } from "./chatHost";
+import { GUEST_TOKEN_KEY, readGuestPairSecret } from "./guestPair";
 import { registerWebChatTransport, type WebChatStreamHandlers } from "./webHost";
 
-const TOKEN_KEY = "tanit.guest.token";
+const TOKEN_KEY = GUEST_TOKEN_KEY;
 
 function guestToken(): string {
   try {
@@ -16,6 +17,10 @@ function guestToken(): string {
   } catch {
     return "";
   }
+}
+
+function isPairPath(pathname: string): boolean {
+  return pathname.endsWith("/pair") || pathname.endsWith("/pair.html");
 }
 
 function authHeaders(extra?: Record<string, string>): HeadersInit {
@@ -219,10 +224,14 @@ async function postJson(path: string, body: Record<string, unknown>): Promise<vo
 export function installPhoneGuestHost(): void {
   if (!isWebChatHost() || typeof window === "undefined") return;
   if (!guestToken()) {
-    const next = `/pair${location.search || ""}`;
-    if (!location.pathname.endsWith("/pair") && !location.pathname.endsWith("/pair.html")) {
+    const next = `/pair${location.search || ""}${location.hash || ""}`;
+    if (!isPairPath(location.pathname)) {
       location.replace(next);
     }
+    return;
+  }
+  if (isPairPath(location.pathname) && !readGuestPairSecret()) {
+    location.replace("/");
     return;
   }
   registerWebChatTransport({

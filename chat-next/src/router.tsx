@@ -1,6 +1,7 @@
 import { Link, Outlet, createRootRoute, createRoute, createRouter, useRouterState } from "@tanstack/react-router";
 
 import { ChatHome } from "@/chat/ChatHome";
+import { GuestPairPage } from "@/chat/GuestPairPage";
 import { HomePage } from "@/chat/HomePage";
 import { ChatSessionView } from "@/chat/ChatSessionView";
 import { isChromeChatHost } from "@/pm-chat/chatHost";
@@ -92,6 +93,12 @@ const chatHubRoute = createRoute({
   component: ChatHome,
 });
 
+const pairRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/pair",
+  component: GuestPairPage,
+});
+
 /**
  * macOS PixelWiz / `file://` loads `chat.html` with a real filesystem pathname (not WebView2’s `/chat.html`).
  * Catch-all via splat `$`. TanStack forbids `id` and `path` on the *same* `createRoute()` (router-core route.ts),
@@ -119,6 +126,7 @@ const routeTree = rootRoute.addChildren([
   sidePanelHtmlRoute,
   chatSessionRoute,
   chatHubRoute,
+  pairRoute,
   chatHtmlFileUrlCatchLayout.addChildren([chatHtmlFileUrlSplatRoute]),
 ]);
 

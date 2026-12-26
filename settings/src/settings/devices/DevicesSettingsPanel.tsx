@@ -67,8 +67,11 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
   const [requestingPair, setRequestingPair] = useState(false);
   const pairRequest = useRef(0);
 
+  const loadInFlightRef = useRef(false);
+
   const load = useCallback(async (quiet = false) => {
-    if (quiet && busyRef.current) return;
+    if (quiet && (busyRef.current || loadInFlightRef.current)) return;
+    loadInFlightRef.current = true;
     if (!quiet) setBusy(true);
     try {
       const data = await rpc<{
@@ -102,6 +105,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
     } catch (err) {
       setError(err instanceof Error ? err.message : tr.devicesLoadFailed);
     } finally {
+      loadInFlightRef.current = false;
       if (!quiet) setBusy(false);
     }
   }, [rpc, tr.devicesLoadFailed]);
@@ -193,6 +197,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
         chat: next.chat,
         tools: next.tools,
         wake: next.wake,
+        commands: next.commands,
         search: next.search,
         ...(mounts !== undefined ? { mounts } : {}),
         ...(nextNetworks !== undefined ? { networks: nextNetworks } : {}),

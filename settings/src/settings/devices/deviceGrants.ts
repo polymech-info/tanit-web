@@ -13,6 +13,7 @@ export type PairedDevice = {
   chat?: string;
   tools?: string;
   wake?: string;
+  commands?: string;
   search?: string;
   mounts?: string[];
   allMounts?: boolean;
@@ -71,6 +72,7 @@ export type DeviceGrant = {
   chat: CapGrant;
   tools: CapGrant;
   wake: CapGrant;
+  commands: CapGrant;
   search: SearchGrant;
 };
 
@@ -87,12 +89,15 @@ function folderGrant(device: PairedDevice): FolderGrant {
   return Array.isArray(device.scopes) && device.scopes.includes("files") ? "write" : "off";
 }
 
-function capGrant(device: PairedDevice, key: "audio" | "video" | "inputControl" | "chat" | "tools" | "wake"): CapGrant {
+function capGrant(
+  device: PairedDevice,
+  key: "audio" | "video" | "inputControl" | "chat" | "tools" | "wake" | "commands",
+): CapGrant {
   const level = (device[key] || "").trim();
   if (level === "ask" || level === "on" || level === "off") return level;
   if (level === "use") return "on";
   const scopes = Array.isArray(device.scopes) ? device.scopes : [];
-  const scopeKey = key === "inputControl" ? "input.control" : key;
+  const scopeKey = key === "inputControl" ? "input.control" : key === "commands" ? "host.commands" : key;
   return scopes.includes(scopeKey) ? "on" : "off";
 }
 
@@ -111,6 +116,7 @@ export function grantOf(device: PairedDevice): DeviceGrant {
     chat: capGrant(device, "chat"),
     tools: capGrant(device, "tools"),
     wake: capGrant(device, "wake"),
+    commands: capGrant(device, "commands"),
     search: searchGrant(device),
   };
 }

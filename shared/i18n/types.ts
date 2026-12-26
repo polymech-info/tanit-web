@@ -718,6 +718,8 @@ export type Translation = {
   devicesGrantVideoHelp: string;
   devicesGrantInputControl?: string;
   devicesGrantInputControlHelp?: string;
+  devicesGrantCommands?: string;
+  devicesGrantCommandsHelp?: string;
   devicesGrantSearch: string;
   devicesGrantSearchOnly: string;
   devicesGrantSearchOpen: string;

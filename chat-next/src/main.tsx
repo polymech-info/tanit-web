@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 
 import { getLocaleInfo, getTranslation } from "@pm/shared/i18n";
+import { setLocale as setUiLocale } from "@/pm-chat/i18n.js";
 import { I18nContext } from "@pm/shared/i18n/I18nContext";
 import { installPolyMechHostApi } from "@pm/shared/web/hostBridge";
 import { installHostColorSchemeBridge } from "@pm/shared/theme/colorScheme";
@@ -22,6 +23,7 @@ attachChatHostNavigation();
 installPhoneGuestHost();
 {
   const bootLocale = getLocaleInfo(usePmChatStore.getState().locale);
+  setUiLocale(bootLocale.locale);
   document.documentElement.lang = bootLocale.locale;
   document.documentElement.dir = bootLocale.dir;
 }
@@ -71,6 +73,7 @@ function ChatRoot() {
   const localeInfo = useMemo(() => getLocaleInfo(locale), [locale]);
   const tr = useMemo(() => getTranslation(localeInfo.locale), [localeInfo.locale]);
   useEffect(() => {
+    setUiLocale(localeInfo.locale);
     document.documentElement.lang = localeInfo.locale;
     document.documentElement.dir = localeInfo.dir;
   }, [localeInfo]);

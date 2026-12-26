@@ -76,6 +76,11 @@ export function DeviceDetailPane({
     { key: "chat" as const, label: tr.devicesGrantChat, help: tr.devicesGrantChatHelp },
     { key: "tools" as const, label: tr.devicesGrantTools, help: tr.devicesGrantToolsHelp },
     { key: "wake" as const, label: tr.devicesGrantWake, help: tr.devicesGrantWakeHelp },
+    {
+      key: "commands" as const,
+      label: tr.devicesGrantCommands ?? "Commands",
+      help: tr.devicesGrantCommandsHelp ?? "This device can run catalogued Tanit commands on this PC. Off by default.",
+    },
   ];
 
   function toggleNetwork(cidr: string, on: boolean) {
