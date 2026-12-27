@@ -37,3 +37,4 @@ systems/.code-server
 tests/assets/
 packages/kbot/systems/gptr/gpt-researcher
 dist/embed
+dist-guest/

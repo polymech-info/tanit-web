@@ -920,6 +920,59 @@ export function settingsDevRpc<T>(
         general: normalizeGeneralSettings({ filetree_show_shell_frames: true }),
         exe_directory: "C:\\Program Files\\Tanit",
       } as T);
+    case "settingsUpdateProgress":
+      return Promise.resolve({
+        phase: "download",
+        step: "download",
+        received: 12,
+        total: 40,
+        percent: 30,
+        message: "Downloading Tanit-1.2.0-setup.exe",
+        stage_dir: "C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\PolyMech\\\\tanit\\\\installer\\\\update\\\\1.2.0\\\\setup",
+        asset: "Tanit-1.2.0-setup.exe",
+        paused: false,
+        cancellable: true,
+      } as T);
+    case "settingsUpdateControl":
+      return Promise.resolve({ op: String(payload.op || "run") } as T);
+    case "settingsUpdateStatus":
+      return Promise.resolve({
+        supported: true,
+        store: false,
+        cliPresent: true,
+        root: "C:\\Users\\demo\\AppData\\Local\\Tanit",
+      } as T);
+    case "settingsUpdateCheck":
+      return Promise.resolve({
+        ok: true,
+        action: "check",
+        backend: "github",
+        product: "tanit",
+        install_kind: "nsis",
+        current_version: "1.1.9",
+        latest_version: "1.2.0",
+        update_available: true,
+        force: payload.force === true,
+        allow_downgrade: payload.allowDowngrade === true,
+        asset: "Tanit-1.2.0-setup.exe",
+        reason: "available",
+      } as T);
+    case "settingsUpdateStage":
+      return Promise.resolve({
+        ok: true,
+        action: "stage",
+        current_version: "1.1.9",
+        latest_version: "1.2.0",
+        update_available: true,
+        asset: "Tanit-1.2.0-setup.exe",
+        reason: "staged",
+      } as T);
+    case "settingsUpdateApply":
+      return Promise.resolve({
+        ok: true,
+        action: "apply",
+        reason: "restart_helper",
+      } as T);
     case "settingsGeneralCloudUpload":
     case "settingsGeneralCloudDownload":
       return Promise.resolve({

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HardDrive } from "lucide-react";
 
 import { formatT, useT } from "@/i18n/I18nContext";
@@ -76,11 +76,16 @@ export function DeviceDriveCard({ rpc, selected }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const selectedIdRef = useRef<string | null>(selected?.id ?? null);
+  useEffect(() => {
+    selectedIdRef.current = selected?.id ?? null;
+  }, [selected?.id]);
+
   const refresh = useCallback(
-    async (quiet = false) => {
+    async (quiet = false, includeSpace = true) => {
       if (!quiet) setBusy(true);
       try {
-        const data = await rpc<DriveStatus>("settingsDriveStatus", { space: true });
+        const data = await rpc<DriveStatus>("settingsDriveStatus", { space: includeSpace });
         setStatus(data ?? {});
         const preferred = letterOf(data?.preferred) || letterOf(data?.letter) || "T";
         setLetter((current) => {
@@ -88,7 +93,7 @@ export function DeviceDriveCard({ rpc, selected }: Props) {
           if (current && !(data?.occupied ?? []).includes(current)) return current;
           return preferred;
         });
-        if (data?.running && data.peer && selected && data.peer === selected.id) setPeerOnly(true);
+        if (data?.running && data.peer && selectedIdRef.current && data.peer === selectedIdRef.current) setPeerOnly(true);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : tr.devicesDriveFailed);
@@ -96,17 +101,33 @@ export function DeviceDriveCard({ rpc, selected }: Props) {
         if (!quiet) setBusy(false);
       }
     },
-    [rpc, selected, tr.devicesDriveFailed],
+    [rpc, tr.devicesDriveFailed],
   );
 
   useEffect(() => {
-    void refresh();
+    // Defer drive status & space probes so the device tree renders first.
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      void (async () => {
+        await refresh(true, false);
+        if (!cancelled) {
+          window.setTimeout(() => {
+            if (!cancelled) void refresh(true, true);
+          }, 250);
+        }
+      })();
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [refresh]);
 
   useEffect(() => {
     if (!status?.running && !status?.homeRunning) return;
     const timer = window.setInterval(() => {
-      void refresh(true);
+      void refresh(true, true);
     }, 8000);
     return () => window.clearInterval(timer);
   }, [status?.running, status?.homeRunning, refresh]);

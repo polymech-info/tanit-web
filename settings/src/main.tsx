@@ -169,6 +169,7 @@ import { BookmarksCard } from "@/settings/BookmarksCard";
 import { FindApplicationCard } from "@/settings/FindApplicationCard";
 import { CompanionAppsCard } from "@/settings/CompanionAppsCard";
 import { GeneralDirectoriesCard } from "@/settings/GeneralDirectoriesCard";
+import { GeneralUpdatesCard } from "@/settings/GeneralUpdatesCard";
 import {
   normalizeAppPathDirectories,
   sameAppPath,
@@ -4184,6 +4185,7 @@ function App() {
                   </div>
                 ) : null}
               </section>
+              <GeneralUpdatesCard rpc={rpc} />
               <CompanionAppsCard />
               <GeneralDirectoriesCard
                 general={general}

@@ -145,8 +145,12 @@ function rpcTimeoutMs(method: string, payload: Record<string, unknown>): number 
     || method === "settingsGeneralRegenerateCloudStorageKey"
     || method === "settingsGeneralResetProfileEncryption"
     || method === "settingsCreateReport"
+    || method === "settingsUpdateCheck"
   ) {
     return RPC_TIMEOUT_CATALOG_MS;
+  }
+  if (method === "settingsUpdateStage" || method === "settingsUpdateApply") {
+    return 30 * 60 * 1000;
   }
   if (
     method === "settingsCliCommandHelpGet"

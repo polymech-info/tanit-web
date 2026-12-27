@@ -69,7 +69,7 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
 
   const loadInFlightRef = useRef(false);
 
-  const load = useCallback(async (quiet = false) => {
+  const load = useCallback(async (quiet = false, fast = false) => {
     if (quiet && (busyRef.current || loadInFlightRef.current)) return;
     loadInFlightRef.current = true;
     if (!quiet) setBusy(true);
@@ -79,16 +79,19 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
         folders?: SharedFolder[];
         networks?: LanNetwork[];
         presets?: SharePreset[];
-      }>("settingsDevicesGet");
+        partial?: boolean;
+      }>("settingsDevicesGet", fast ? { fast: true } : undefined);
       const next = Array.isArray(data.devices) ? data.devices : [];
       const fresh = seenReady.current && watchingRef.current
         ? next.find((device) => !device.revoked && !seen.current.has(device.id))
         : undefined;
       seenReady.current = true;
       setDevices(next);
-      setFolders(Array.isArray(data.folders) ? data.folders.filter((folder) => folder?.name) : []);
-      setNetworks(Array.isArray(data.networks) ? data.networks.filter((row) => row?.cidr) : []);
-      setPresets(Array.isArray(data.presets) ? data.presets.filter((row) => row?.id) : []);
+      if (!data.partial) {
+        setFolders(Array.isArray(data.folders) ? data.folders.filter((folder) => folder?.name) : []);
+        setNetworks(Array.isArray(data.networks) ? data.networks.filter((row) => row?.cidr) : []);
+        setPresets(Array.isArray(data.presets) ? data.presets.filter((row) => row?.id) : []);
+      }
       setSelectedId((current) => {
         if (fresh) return fresh.id;
         if (current && next.some((device) => device.id === current)) return current;
@@ -111,7 +114,19 @@ export function DevicesSettingsPanel({ rpc, pairNonce = "" }: { rpc: Rpc; pairNo
   }, [rpc, tr.devicesLoadFailed]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      // Show the paired device tree immediately, then hydrate networks/folders/presets in the background.
+      await load(false, true);
+      if (!cancelled) {
+        window.setTimeout(() => {
+          if (!cancelled) void load(true, false);
+        }, 50);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   useEffect(() => {
