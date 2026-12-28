@@ -493,7 +493,7 @@
   "helpUseNativeEditor": "在可用时用内置 SciTE 编辑器打开文本文件，而不是网页查看器。",
   "lblNativeEditorFontSize": "原生编辑器字号",
   "helpNativeEditorFontSize": "SciTE/Scintilla 编辑器的基础字号。Ctrl+滚轮缩放会单独记住。",
-  "lblUseMpvPlayer": "使用 mpv 播放器",
+  "lblUseMpvPlayer": "使用MPV播放器",
   "helpUseMpvPlayer": "在可用时用内置 libmpv 播放器打开视频，而不是网页查看器。",
   "lblUseNativeAudioPlayer": "使用原生音频播放器",
   "helpUseNativeAudioPlayer": "在 Voice 窗口中打开音频。在资源管理器中显示会在文件面板中定位该文件。",

@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import { useT, formatT } from "@pm/shared/i18n/I18nContext";
+import { Select } from "@pm/shared/components/Select";
+import { ExternalLink } from "@pm/shared/components/ExternalLink";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SettingsMarkdown } from "@/settings/SettingsMarkdown";
+
+export type UpdateRelease = {
+  version?: string;
+  tag?: string;
+  name?: string;
+  notes?: string;
+  published_at?: string;
+  url?: string;
+  prerelease?: boolean;
+};
 
 export type UpdateStatusReply = {
   supported?: boolean;
@@ -10,10 +23,17 @@ export type UpdateStatusReply = {
 };
 
 export type UpdateReport = {
+  ready?: boolean;
   ok?: boolean;
   action?: string;
+  backend?: string;
+  product?: string;
+  repo?: string;
   current_version?: string;
   latest_version?: string;
+  newest_version?: string;
+  notes?: string;
+  releases?: UpdateRelease[];
   update_available?: boolean;
   force?: boolean;
   allow_downgrade?: boolean;
@@ -48,6 +68,7 @@ type Phase = "idle" | "checking" | "ready" | "downloading" | "paused" | "staged"
 type CheckFlags = {
   force?: boolean;
   allowDowngrade?: boolean;
+  version?: string;
 };
 
 function formatBytes(value: number): string {
@@ -60,6 +81,73 @@ function formatBytes(value: number): string {
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function compareVersions(a: string, b: string): number {
+  const left = a.replace(/^v/i, "").split(".").map((part) => Number(part));
+  const right = b.replace(/^v/i, "").split(".").map((part) => Number(part));
+  const n = Math.max(left.length, right.length);
+  for (let i = 0; i < n; i += 1) {
+    const lv = left[i] || 0;
+    const rv = right[i] || 0;
+    if (lv !== rv)
+      return lv < rv ? -1 : 1;
+  }
+  return 0;
+}
+
+function versionLabel(version: string, current: string, newest: string, currentText: string, latestText: string): string {
+  const marks: string[] = [];
+  if (current && version === current)
+    marks.push(currentText);
+  if (newest && version === newest)
+    marks.push(latestText);
+  return marks.length ? `${version} (${marks.join(", ")})` : version;
+}
+
+function githubRepo(repo: string | undefined, product: string | undefined, backend: string | undefined): string {
+  if (repo && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))
+    return repo;
+  if (backend && backend !== "github")
+    return "";
+  return product === "tanit-viewer" ? "polymech-info/tanit-viewer" : "polymech-info/tanit-chat";
+}
+
+function githubReleaseUrl(repo: string, release: UpdateRelease | undefined, version: string): string {
+  if (release?.url && release.url.startsWith("https://github.com/"))
+    return release.url;
+  const tag = release?.tag || (version ? `v${version.replace(/^v/i, "")}` : "");
+  if (!repo || !tag)
+    return "";
+  return `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`;
+}
+
+function mergeReport(prev: UpdateReport | null, next: UpdateReport): UpdateReport {
+  return {
+    ...prev,
+    ...next,
+    releases: next.releases?.length ? next.releases : prev?.releases,
+    notes: next.notes || prev?.notes,
+    newest_version: next.newest_version || prev?.newest_version,
+    current_version: next.current_version || prev?.current_version,
+    repo: next.repo || prev?.repo,
+    product: next.product || prev?.product,
+    backend: next.backend || prev?.backend,
+    root: next.root || prev?.root,
+  };
+}
+
+function MetaValue({ label, value }: { label: string; value: string }) {
+  if (!value)
+    return null;
+  return (
+    <div className="pm-row">
+      <label>{label}</label>
+      <p className="m-0 min-w-0 break-all pt-1 text-[12px] leading-5 text-zinc-800 dark:text-zinc-100">
+        {value}
+      </p>
+    </div>
+  );
+}
+
 export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
   const tr = useT();
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -68,10 +156,11 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
   const [progress, setProgress] = useState<UpdateProgressReply | null>(null);
   const [error, setError] = useState("");
   const [force, setForce] = useState(false);
-  const [allowDowngrade, setAllowDowngrade] = useState(false);
   const [root, setRoot] = useState("");
+  const [selectedVersion, setSelectedVersion] = useState("");
 
   const busy = phase === "checking" || phase === "downloading" || phase === "paused" || phase === "restarting";
+  const showTransfer = busy || phase === "staged";
 
   async function loadStatus() {
     try {
@@ -99,25 +188,42 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
     }
   }
 
+  function requestFlags(flags: CheckFlags = {}) {
+    const version = flags.version ?? selectedVersion;
+    const current = report?.current_version || "";
+    const older = Boolean(version && current && compareVersions(version, current) < 0);
+    return {
+      force: flags.force ?? force,
+      allowDowngrade: flags.allowDowngrade ?? older,
+      version,
+    };
+  }
+
   async function check(flags: CheckFlags = {}) {
-    const nextForce = flags.force ?? force;
-    const nextAllowDowngrade = flags.allowDowngrade ?? allowDowngrade;
+    const next = requestFlags(flags);
     setError("");
+    setProgress(null);
     setPhase("checking");
     try {
-      const next = await rpc<UpdateReport>("settingsUpdateCheck", {
-        force: nextForce,
-        allowDowngrade: nextAllowDowngrade,
+      const reply = await rpc<UpdateReport>("settingsUpdateCheck", next);
+      setReport((prev) => mergeReport(prev, reply));
+      if (reply.root)
+        setRoot(reply.root);
+      const versions = (reply.releases || []).map((item) => item.version || "").filter(Boolean);
+      const fallback = reply.latest_version || reply.newest_version || "";
+      setSelectedVersion((current) => {
+        if (next.version && versions.includes(next.version))
+          return next.version;
+        if (current && versions.includes(current))
+          return current;
+        return fallback;
       });
-      setReport(next);
-      if (next.root)
-        setRoot(next.root);
-      if (next.reason === "cancelled") {
+      if (reply.reason === "cancelled") {
         setPhase("idle");
         setError(tr.updatesCancelled);
         return;
       }
-      setPhase(next.reason === "staged" ? "staged" : "ready");
+      setPhase(reply.reason === "staged" ? "staged" : "ready");
     } catch (e) {
       setPhase("idle");
       setError(e instanceof Error ? e.message : tr.updatesFailed);
@@ -128,8 +234,8 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
     setError("");
     setPhase("downloading");
     try {
-      const next = await rpc<UpdateReport>("settingsUpdateStage", { force, allowDowngrade });
-      setReport(next);
+      const next = await rpc<UpdateReport>("settingsUpdateStage", requestFlags());
+      setReport((prev) => mergeReport(prev, next));
       if (next.reason === "cancelled") {
         setPhase("ready");
         setError(tr.updatesCancelled);
@@ -143,11 +249,34 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
     }
   }
 
+  async function waitForHelper(): Promise<UpdateReport> {
+    const deadline = Date.now() + 30 * 60 * 1000;
+    while (Date.now() < deadline) {
+      const result = await rpc<UpdateReport>("settingsUpdateResult");
+      if (result.ready)
+        return result;
+      await new Promise((resolve) => window.setTimeout(resolve, 400));
+    }
+    throw new Error(tr.updatesFailed);
+  }
+
   async function restart() {
     setError("");
     setPhase("restarting");
     try {
-      await rpc<UpdateReport>("settingsUpdateApply", { force, allowDowngrade });
+      const next = await rpc<UpdateReport>("settingsUpdateApply", requestFlags());
+      setReport((prev) => mergeReport(prev, next));
+      if (next.reason !== "restart_helper") {
+        setPhase("staged");
+        if (!next.ok)
+          setError(next.error || tr.updatesFailed);
+        return;
+      }
+      const result = await waitForHelper();
+      if (!result.ok) {
+        setPhase("staged");
+        setError(result.error || result.reason || tr.updatesFailed);
+      }
     } catch (e) {
       setPhase("staged");
       setError(e instanceof Error ? e.message : tr.updatesFailed);
@@ -193,27 +322,47 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
     return null;
 
   const current = report?.current_version || "";
-  const latest = report?.latest_version || "";
-  const available = report?.update_available === true;
-  const sameVersion = Boolean(current && latest && current === latest);
-  const olderRelease = report?.reason === "newer_local" || allowDowngrade;
+  const target = selectedVersion || report?.latest_version || "";
+  const newest = report?.newest_version || report?.latest_version || "";
+  const sameVersion = Boolean(current && target && current === target);
+  const older = Boolean(current && target && compareVersions(target, current) < 0);
+  const newer = Boolean(current && target && compareVersions(target, current) > 0);
+  const canDownload = Boolean(target && (newer || older || (sameVersion && force)));
   const percent = Math.max(0, Math.min(100, progress?.percent ?? 0));
-  const stageDir = progress?.stage_dir || report?.stage_dir || "";
-  const asset = progress?.asset || report?.asset || "";
-  const installRoot = progress?.root || report?.root || root;
-  const step = progress?.step || progress?.phase || "";
+  const stageDir = (showTransfer && (progress?.stage_dir || report?.stage_dir)) || "";
+  const asset = (showTransfer && (progress?.asset || report?.asset)) || "";
+  const installRoot = report?.root || root;
   const received = progress?.received ?? 0;
   const total = progress?.total ?? 0;
+  const releases = report?.releases || [];
+  const selectedRelease = releases.find((item) => item.version === target);
+  const notes = selectedRelease?.notes || (report?.latest_version === target ? report?.notes : "") || "";
+  const repo = githubRepo(report?.repo, report?.product, report?.backend);
+  const releaseUrl = githubReleaseUrl(repo, selectedRelease, target);
+  const releasesUrl = repo ? `https://github.com/${repo}/releases` : "";
+  const versionOptions = releases
+    .filter((item) => item.version)
+    .map((item) => ({
+      value: item.version as string,
+      label: versionLabel(
+        item.version as string,
+        current,
+        newest,
+        tr.updatesVersionCurrent,
+        tr.updatesVersionLatest,
+      ),
+    }));
 
   let status = tr.updatesIdle;
   if (phase === "paused") status = tr.updatesPaused;
   else if (phase === "checking") status = progress?.message || tr.updatesChecking;
   else if (phase === "downloading") status = progress?.message || tr.updatesDownloading;
   else if (phase === "restarting") status = progress?.message || tr.updatesRestarting;
-  else if (phase === "staged") status = formatT(tr.updatesStaged, latest || current);
-  else if (report?.reason === "newer_local") status = formatT(tr.updatesNewerLocal, current, latest);
-  else if (available) status = formatT(tr.updatesAvailable, latest);
-  else if (report) status = tr.updatesCurrent;
+  else if (phase === "staged") status = formatT(tr.updatesStaged, target || current);
+  else if (older) status = formatT(tr.updatesOlder, target, current);
+  else if (report?.reason === "newer_local") status = formatT(tr.updatesNewerLocal, current, newest || target);
+  else if (newer || report?.update_available === true) status = formatT(tr.updatesAvailable, target);
+  else if (sameVersion || report) status = tr.updatesCurrent;
 
   return (
     <section className="pm-provider-card" style={{ marginTop: 12 }}>
@@ -221,62 +370,83 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
         {tr.updatesTitle}
       </h3>
       <p className="pm-row-help">{tr.updatesHelp}</p>
-      {current ? (
+      <MetaValue label={tr.updatesInstalled} value={current} />
+      {versionOptions.length ? (
         <div className="pm-row">
-          <label>{tr.updatesInstalled}</label>
-          <input readOnly value={current} />
+          <label htmlFor="pm-update-version">{tr.updatesVersion}</label>
+          <div className="grid min-w-0 gap-1">
+            <Select
+              id="pm-update-version"
+              value={target}
+              disabled={busy}
+              options={versionOptions}
+              onChange={(value) => {
+                setSelectedVersion(value);
+                setForce(false);
+                void check({ version: value, force: false });
+              }}
+            />
+            {releaseUrl || releasesUrl ? (
+              <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-5">
+                {releaseUrl ? (
+                  <ExternalLink href={releaseUrl} className="pm-custom-meta-link">
+                    {tr.updatesGithubRelease}
+                  </ExternalLink>
+                ) : null}
+                {releasesUrl ? (
+                  <ExternalLink href={releasesUrl} className="pm-custom-meta-link">
+                    {tr.updatesGithubReleases}
+                  </ExternalLink>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <p className="m-0 mt-2 text-[12px] leading-5 text-zinc-700 dark:text-zinc-200" aria-live="polite">
         {status}
       </p>
-      {busy ? (
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={tr.updatesProgress}
-        >
-          <div
-            className="h-full rounded-full bg-zinc-800 transition-[width] dark:bg-zinc-100"
-            style={{ width: `${percent}%` }}
-          />
+      {target ? (
+        <div className="mt-2">
+          <p className="m-0 text-[12px] font-medium text-zinc-600 dark:text-zinc-300">{tr.updatesNotes}</p>
+          {notes ? (
+            <div className="mt-1 max-h-40 overflow-y-auto">
+              <SettingsMarkdown markdown={notes} hrefBase={releaseUrl || undefined} className="text-[12px]" />
+            </div>
+          ) : (
+            <p className="m-0 mt-1 text-[12px] leading-5 text-zinc-800 dark:text-zinc-100">
+              {tr.updatesNotesEmpty}
+            </p>
+          )}
         </div>
       ) : null}
-      {busy || stageDir || asset ? (
-        <div className="mt-2 space-y-1 text-[12px] leading-5 text-zinc-600 dark:text-zinc-300">
-          {step ? (
-            <div className="pm-row">
-              <label>{tr.updatesStep}</label>
-              <input readOnly value={step} />
-            </div>
-          ) : null}
+      {busy ? (
+        <div className="mt-2 grid gap-1">
+          <div
+            className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            aria-label={tr.updatesProgress}
+          >
+            <div
+              className="h-full rounded-full bg-zinc-800 transition-[width] dark:bg-zinc-100"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
           {total > 0 ? (
-            <div className="pm-row">
-              <label>{tr.updatesProgress}</label>
-              <input readOnly value={formatT(tr.updatesBytes, formatBytes(received), formatBytes(total))} />
-            </div>
+            <p className="m-0 text-[12px] leading-5 text-zinc-600 dark:text-zinc-300">
+              {formatT(tr.updatesBytes, formatBytes(received), formatBytes(total))}
+            </p>
           ) : null}
-          {asset ? (
-            <div className="pm-row">
-              <label>{tr.updatesAsset}</label>
-              <input readOnly value={asset} />
-            </div>
-          ) : null}
-          {stageDir ? (
-            <div className="pm-row">
-              <label>{tr.updatesStageDir}</label>
-              <input readOnly value={stageDir} />
-            </div>
-          ) : null}
-          {installRoot ? (
-            <div className="pm-row">
-              <label>{tr.updatesRoot}</label>
-              <input readOnly value={installRoot} />
-            </div>
-          ) : null}
+        </div>
+      ) : null}
+      {showTransfer && (asset || stageDir || installRoot) ? (
+        <div className="mt-1">
+          <MetaValue label={tr.updatesAsset} value={asset} />
+          <MetaValue label={tr.updatesStageDir} value={stageDir} />
+          <MetaValue label={tr.updatesRoot} value={installRoot} />
         </div>
       ) : null}
       {error ? (
@@ -299,26 +469,11 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
           />
         </div>
       ) : null}
-      {olderRelease ? (
-        <div className="pm-row pm-row--check mt-2">
-          <label htmlFor="pm-update-downgrade">{tr.updatesAllowDowngrade}</label>
-          <Checkbox
-            id="pm-update-downgrade"
-            checked={allowDowngrade}
-            disabled={busy}
-            onCheckedChange={(value: boolean | "indeterminate") => {
-              const next = value === true;
-              setAllowDowngrade(next);
-              void check({ allowDowngrade: next });
-            }}
-          />
-        </div>
-      ) : null}
       <div className="mt-3 flex flex-wrap gap-1.5">
         <button type="button" className="btn h-8" disabled={busy} onClick={() => void check()}>
           {tr.updatesCheck}
         </button>
-        {available && phase !== "staged" && phase !== "restarting" ? (
+        {canDownload && phase !== "staged" && phase !== "restarting" ? (
           <button
             type="button"
             className="btn h-8 pm-btn-primary"
@@ -354,8 +509,6 @@ export function GeneralUpdatesCard({ rpc }: { rpc: Rpc }) {
           </button>
         ) : null}
       </div>
-      {phase === "staged" ? <p className="pm-row-help">{tr.updatesRestartHelp}</p> : null}
-      <p className="pm-row-help">{tr.updatesPolicyHelp}</p>
     </section>
   );
 }

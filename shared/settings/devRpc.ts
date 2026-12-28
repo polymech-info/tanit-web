@@ -17,6 +17,9 @@ import { createRunIpcActionDevResult, createRunIpcTreeDevResult } from "../web/h
 import { normalizeGeneralSettings } from "./general";
 import { normalizeWorkbenchSettings } from "./workbench";
 
+let mockUpdateVersion = "1.2.0";
+let mockUpdateStaged = false;
+
 const CUSTOM_COMMANDS_DEV_LS_KEY = "pm.settings.dev.commandsJson";
 const VARIABLES_DEV_LS_KEY = "pm.settings.dev.variables";
 const LICENSE_DEV_LS_KEY = "pm.settings.dev.license";
@@ -922,19 +925,28 @@ export function settingsDevRpc<T>(
       } as T);
     case "settingsUpdateProgress":
       return Promise.resolve({
-        phase: "download",
-        step: "download",
-        received: 12,
-        total: 40,
-        percent: 30,
-        message: "Downloading Tanit-1.2.0-setup.exe",
-        stage_dir: "C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\PolyMech\\\\tanit\\\\installer\\\\update\\\\1.2.0\\\\setup",
-        asset: "Tanit-1.2.0-setup.exe",
+        phase: mockUpdateStaged ? "stage" : "idle",
+        step: mockUpdateStaged ? "stage" : "",
+        received: mockUpdateStaged ? 40 : 0,
+        total: mockUpdateStaged ? 40 : 0,
+        percent: mockUpdateStaged ? 100 : 0,
+        message: mockUpdateStaged ? `Tanit ${mockUpdateVersion} is ready` : "",
+        stage_dir: mockUpdateStaged
+          ? `C:\\Users\\demo\\AppData\\Local\\PolyMech\\tanit\\installer\\update\\${mockUpdateVersion}\\setup`
+          : "",
+        asset: mockUpdateStaged ? `Tanit-${mockUpdateVersion}-setup.exe` : "",
         paused: false,
-        cancellable: true,
+        cancellable: false,
       } as T);
     case "settingsUpdateControl":
       return Promise.resolve({ op: String(payload.op || "run") } as T);
+    case "settingsUpdateResult":
+      return Promise.resolve({
+        ready: true,
+        ok: true,
+        action: "apply",
+        reason: "applied",
+      } as T);
     case "settingsUpdateStatus":
       return Promise.resolve({
         supported: true,
@@ -942,31 +954,83 @@ export function settingsDevRpc<T>(
         cliPresent: true,
         root: "C:\\Users\\demo\\AppData\\Local\\Tanit",
       } as T);
-    case "settingsUpdateCheck":
+    case "settingsUpdateCheck": {
+      const releases = [
+        {
+          version: "1.2.0",
+          tag: "v1.2.0",
+          name: "Tanit 1.2.0",
+          notes: "Tanit free — Windows x64.\n- Portable zip: `Tanit-1.2.0-win-x64.zip`\n- Installer: `Tanit-1.2.0-setup.exe`",
+          published_at: "2026-12-27T21:08:02Z",
+          url: "https://github.com/polymech-info/tanit-chat/releases/tag/v1.2.0",
+          prerelease: false,
+        },
+        {
+          version: "1.1.9",
+          tag: "v1.1.9",
+          name: "Tanit 1.1.9",
+          notes: "Tanit free — Windows x64.\n- Portable zip: `Tanit-1.1.9-win-x64.zip`",
+          published_at: "2026-12-22T12:00:00Z",
+          url: "https://github.com/polymech-info/tanit-chat/releases/tag/v1.1.9",
+          prerelease: false,
+        },
+        {
+          version: "1.1.7",
+          tag: "v1.1.7",
+          name: "Tanit 1.1.7",
+          notes: "Tanit free — Windows x64.\n- Portable zip: `Tanit-1.1.7-win-x64.zip`",
+          published_at: "2026-12-21T19:29:33Z",
+          url: "https://github.com/polymech-info/tanit-chat/releases/tag/v1.1.7",
+          prerelease: false,
+        },
+      ];
+      const version = String(payload.version || mockUpdateVersion || "1.2.0");
+      const selected = releases.find((item) => item.version === version) || releases[0];
+      mockUpdateVersion = selected.version;
+      mockUpdateStaged = false;
+      const current = "1.1.9";
+      const same = selected.version === current;
+      const older = selected.version < current;
       return Promise.resolve({
         ok: true,
         action: "check",
         backend: "github",
         product: "tanit",
+        repo: "polymech-info/tanit-chat",
         install_kind: "nsis",
-        current_version: "1.1.9",
-        latest_version: "1.2.0",
-        update_available: true,
+        current_version: current,
+        latest_version: selected.version,
+        newest_version: "1.2.0",
+        notes: selected.notes,
+        releases,
+        update_available: !same || payload.force === true,
         force: payload.force === true,
-        allow_downgrade: payload.allowDowngrade === true,
-        asset: "Tanit-1.2.0-setup.exe",
-        reason: "available",
+        allow_downgrade: payload.allowDowngrade === true || older,
+        asset: `Tanit-${selected.version}-setup.exe`,
+        root: "C:\\Users\\demo\\AppData\\Local\\Tanit",
+        reason: same && payload.force !== true ? "current" : "available",
       } as T);
-    case "settingsUpdateStage":
+    }
+    case "settingsUpdateStage": {
+      mockUpdateStaged = true;
+      const version = String(payload.version || mockUpdateVersion || "1.2.0");
+      mockUpdateVersion = version;
       return Promise.resolve({
         ok: true,
         action: "stage",
+        backend: "github",
+        product: "tanit",
+        repo: "polymech-info/tanit-chat",
         current_version: "1.1.9",
-        latest_version: "1.2.0",
+        latest_version: version,
+        newest_version: "1.2.0",
         update_available: true,
-        asset: "Tanit-1.2.0-setup.exe",
+        asset: `Tanit-${version}-setup.exe`,
+        stage_dir: `C:\\Users\\demo\\AppData\\Local\\PolyMech\\tanit\\installer\\update\\${version}\\setup`,
+        root: "C:\\Users\\demo\\AppData\\Local\\Tanit",
         reason: "staged",
       } as T);
+    }
     case "settingsUpdateApply":
       return Promise.resolve({
         ok: true,

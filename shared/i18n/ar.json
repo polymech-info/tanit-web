@@ -182,7 +182,7 @@
   "helpUseNativeEditor": "فتح ملفات النص في محرر SciTE المدمج بدل عارض الويب عند التوفر.",
   "lblNativeEditorFontSize": "حجم خط المحرر الأصلي",
   "helpNativeEditorFontSize": "حجم الخط الأساسي لمحرر SciTE/Scintilla. يُحفظ تكبير Ctrl+العجلة بشكل منفصل.",
-  "lblUseMpvPlayer": "استخدام مشغل mpv",
+  "lblUseMpvPlayer": "استخدام مشغل MPV",
   "helpUseMpvPlayer": "تشغيل ملفات الفيديو بمشغل libmpv المدمج بدل عارض الويب عند التوفر.",
   "lblUseNativeAudioPlayer": "استخدام مشغل الصوت الأصلي",
   "helpUseNativeAudioPlayer": "يفتح الصوت في نافذة Voice. إظهار في المستكشف يعرض الملف في لوحة الملفات.",

@@ -152,6 +152,9 @@ function rpcTimeoutMs(method: string, payload: Record<string, unknown>): number 
   if (method === "settingsUpdateStage" || method === "settingsUpdateApply") {
     return 30 * 60 * 1000;
   }
+  if (method === "settingsUpdateResult") {
+    return 15_000;
+  }
   if (
     method === "settingsCliCommandHelpGet"
     || method === "settingsCliCommandSchemaTreeGet"

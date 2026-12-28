@@ -619,7 +619,7 @@
   "helpUseNativeEditor": "Abrir archivos de texto en el editor SciTE integrado en lugar del visor web cuando esté disponible.",
   "lblNativeEditorFontSize": "Tamaño de fuente del editor nativo",
   "helpNativeEditorFontSize": "Tamaño base del editor SciTE/Scintilla. El zoom con Ctrl+rueda se recuerda por separado.",
-  "lblUseMpvPlayer": "Usar reproductor mpv",
+  "lblUseMpvPlayer": "Usar reproductor MPV",
   "helpUseMpvPlayer": "Reproducir vídeos con el reproductor libmpv integrado en lugar del visor web cuando esté disponible.",
   "lblUseNativeAudioPlayer": "Usar reproductor de audio nativo",
   "helpUseNativeAudioPlayer": "Abre el audio en la ventana Voice. Mostrar en el explorador revela el archivo en el panel de archivos.",

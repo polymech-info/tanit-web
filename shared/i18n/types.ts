@@ -779,6 +779,14 @@ export type Translation = {
   updatesTitle: string;
   updatesHelp: string;
   updatesInstalled: string;
+  updatesVersion: string;
+  updatesVersionCurrent: string;
+  updatesVersionLatest: string;
+  updatesNotes: string;
+  updatesNotesEmpty: string;
+  updatesGithubRelease: string;
+  updatesGithubReleases: string;
+  updatesOlder: string;
   updatesIdle: string;
   updatesChecking: string;
   updatesDownloading: string;
@@ -794,7 +802,6 @@ export type Translation = {
   updatesForce: string;
   updatesAllowDowngrade: string;
   updatesProgress: string;
-  updatesPolicyHelp: string;
   updatesFailed: string;
   updatesPause: string;
   updatesResume: string;

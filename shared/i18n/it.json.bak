@@ -490,7 +490,7 @@
   "helpUseNativeEditor": "Apri i file di testo nell’editor SciTE integrato invece del visualizzatore web quando disponibile.",
   "lblNativeEditorFontSize": "Dimensione carattere editor nativo",
   "helpNativeEditorFontSize": "Dimensione base per l’editor SciTE/Scintilla. Lo zoom Ctrl+rotella viene ricordato a parte.",
-  "lblUseMpvPlayer": "Usa lettore mpv",
+  "lblUseMpvPlayer": "Usa lettore MPV",
   "helpUseMpvPlayer": "Riproduci i video con il lettore libmpv integrato invece del visualizzatore web quando disponibile.",
   "lblUseNative3dViewer": "Usa visualizzatore 3D nativo",
   "helpUseNative3dViewer": "Apri i file 3D nel visualizzatore Coin nativo invece del visualizzatore web quando disponibile.",
