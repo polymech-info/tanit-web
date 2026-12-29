@@ -6,10 +6,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Win32-style dark client (neutral grey; avoids slate-blue cast next to native dialogs) */
-  --color-surface-dark: #1e1e1e;
+  /* Native ContentSurface / caption strip. Host injects dist/shared/global.css
+     after this sheet, so chat surfaces below use IDs and !important. */
+  --color-surface-dark: #232323;
   --color-surface-dimmed: #2d2d2d;
-  --color-surface-mute: #3d3d3d;
+  --color-surface-mute: #3c3c3c;
   --color-background: var(--pm-color-background);
   --color-foreground: var(--pm-color-foreground);
   --color-popover: var(--pm-color-popover);
@@ -23,15 +24,19 @@
 }
 
 :root {
-  --pm-color-background: #f8fafc;
-  --pm-color-foreground: #0f172a;
+  /* ui::ContentSurface light #F5F4F3; caption_bg #FAF9F8 is a few ticks brighter. */
+  --pm-chat-shell: #f5f4f3;
+  --pm-chat-transcript: #faf9f8;
+  --pm-chat-border: #e1dfdd;
+  --pm-color-background: var(--pm-chat-transcript);
+  --pm-color-foreground: #323130;
   --pm-color-popover: #ffffff;
-  --pm-color-popover-foreground: #0f172a;
-  --pm-color-accent: #f1f5f9;
-  --pm-color-accent-foreground: #0f172a;
-  --pm-color-muted-foreground: #64748b;
-  --pm-color-input: #cbd5e1;
-  --pm-color-border: #e2e8f0;
+  --pm-color-popover-foreground: #323130;
+  --pm-color-accent: #edebe9;
+  --pm-color-accent-foreground: #323130;
+  --pm-color-muted-foreground: #605e5c;
+  --pm-color-input: #c8c6c4;
+  --pm-color-border: var(--pm-chat-border);
   --pm-color-ring: #93c5fd;
   --pm-icon-btn-size: 1.75rem;
   --pm-icon-glyph-size: 1rem;
@@ -39,15 +44,18 @@
 }
 
 html.dark {
-  --pm-color-background: var(--color-surface-dark);
-  --pm-color-foreground: #e4e4e7;
+  --pm-chat-shell: #232323;
+  --pm-chat-transcript: #2a2a2a;
+  --pm-chat-border: #3c3c3c;
+  --pm-color-background: var(--pm-chat-transcript);
+  --pm-color-foreground: #e1e1e1;
   --pm-color-popover: var(--color-surface-dimmed);
-  --pm-color-popover-foreground: #e4e4e7;
+  --pm-color-popover-foreground: #e1e1e1;
   --pm-color-accent: var(--color-surface-mute);
   --pm-color-accent-foreground: #f4f4f5;
   --pm-color-muted-foreground: #a1a1aa;
   --pm-color-input: #52525b;
-  --pm-color-border: #3f3f46;
+  --pm-color-border: var(--pm-chat-border);
   --pm-color-ring: #60a5fa;
 }
 
@@ -78,13 +86,26 @@ body {
     Roboto,
     sans-serif;
   line-height: 1.5;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--pm-color-foreground);
+  background: var(--pm-chat-transcript);
 }
 
 html.dark body {
-  background-color: var(--color-surface-dark);
-  color: #e4e4e7;
+  background-color: var(--pm-chat-transcript);
+  color: var(--pm-color-foreground);
+}
+
+/* Host injects dist/shared/global.css onto <head> after first paint. */
+html,
+html body,
+#root,
+#pm-chat-root {
+  background: var(--pm-chat-transcript) !important;
+  color: var(--pm-color-foreground);
+}
+
+#pm-transcript {
+  background: var(--pm-chat-transcript);
 }
 
 .pm-radix-select-content {
@@ -1455,27 +1476,19 @@ html.dark .pm-sidebar-drawer-backdrop,
 }
 
 /*
- * Past-sessions rail: keep dark fill reliable in host apps (pm-pics) where
+ * Past-sessions rail: keep fill reliable in host apps (pm-pics) where
  * Tailwind v3 also scans chat-next and can outrank v4 `:where(.dark, .dark *)`
- * utilities. Matches dark:bg-surface-dark/98 (#1e1e1e @ 98%).
+ * utilities. Native ContentSurface #F5F4F3 / #232323.
  */
 .pm-past-sessions-sidebar {
-  background-color: color-mix(in srgb, #f8fafc 95%, transparent);
+  background-color: var(--pm-chat-shell);
+  border-color: var(--pm-chat-border);
 }
 html.dark .pm-past-sessions-sidebar,
 .dark .pm-past-sessions-sidebar {
-  background-color: color-mix(in srgb, #1e1e1e 98%, transparent);
-  border-color: var(--color-surface-mute, #3d3d3d);
+  background-color: var(--pm-chat-shell);
+  border-color: var(--pm-chat-border);
   color: #e2e8f0;
-}
-@supports (color: color-mix(in lab, red, red)) {
-  .pm-past-sessions-sidebar {
-    background-color: color-mix(in oklab, #f8fafc 95%, transparent);
-  }
-  html.dark .pm-past-sessions-sidebar,
-  .dark .pm-past-sessions-sidebar {
-    background-color: color-mix(in oklab, var(--color-surface-dark, #1e1e1e) 98%, transparent);
-  }
 }
 
 html.dark .pm-sidebar-peek__trigger {

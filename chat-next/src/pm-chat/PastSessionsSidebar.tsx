@@ -619,7 +619,7 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
   return (
     <aside
       ref={asideRef}
-      className={`pm-past-sessions-sidebar relative flex min-h-0 shrink-0 flex-col self-stretch border-r border-slate-200 bg-slate-50/95 dark:border-surface-mute dark:bg-surface-dark/98 ${
+      className={`pm-past-sessions-sidebar relative flex min-h-0 shrink-0 flex-col self-stretch border-r border-[var(--pm-chat-border)] bg-[var(--pm-chat-shell)] dark:border-[var(--pm-chat-border)] dark:bg-[var(--pm-chat-shell)] ${
         isOverlay ? "h-full w-full rounded-r-2xl p-4 shadow-2xl shadow-slate-950/20 backdrop-blur-xl dark:shadow-black/45" : ""
       }`}
       style={{ width: isOverlay ? "100%" : renderedWidth, maxWidth: isOverlay ? undefined : "100%" }}

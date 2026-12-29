@@ -323,6 +323,7 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
         id?: string; name?: string; display_name?: string; status?: string;
         log_path?: string; logPath?: string; session_id?: string; sessionId?: string;
         chat_session_id?: string; chatSessionId?: string;
+        instruction?: string; goal?: string;
       }) => usePmChatStore.getState().agentStarted({
         id: String(agent?.id || ""),
         name: String(agent?.name || agent?.display_name || agent?.id || "agent"),
@@ -333,6 +334,12 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
           typeof agent?.chatSessionId === "string"
             ? agent.chatSessionId
             : agent?.chat_session_id,
+        instruction:
+          typeof agent?.instruction === "string" && agent.instruction.trim()
+            ? agent.instruction.trim()
+            : typeof agent?.goal === "string" && agent.goal.trim()
+              ? agent.goal.trim()
+              : undefined,
       }),
       agentDone: (id: string, ok?: boolean, error?: string) =>
         usePmChatStore.getState().agentDone(id, ok !== false, error),
@@ -413,6 +420,10 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
       liveState: (state: { video?: boolean; muted?: boolean }) => usePmChatStore.getState().onLiveState(state || {}),
       liveError: (msg: string) => usePmChatStore.getState().onLiveError(msg),
       liveDone: () => usePmChatStore.getState().onLiveDone(),
+      liveUserTranscript: (text: string, final: boolean) =>
+        usePmChatStore.getState().onLiveUserTranscript(text, final === true),
+      liveTranscriptDelta: (delta: string) => usePmChatStore.getState().onLiveTranscriptDelta(delta),
+      liveResponseDone: () => usePmChatStore.getState().onLiveResponseDone(),
       liveSources: (catalog: unknown) => {
         window.dispatchEvent(new CustomEvent("pm-live-sources", { detail: catalog }));
       },
@@ -624,20 +635,23 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
     };
   }, [sessionId]);
 
+  const liveStatus = usePmChatStore((s) => s.liveStatus);
+
   useEffect(() => {
     if (chatEntriesSig(entries) === loadedEntriesSigRef.current) return;
     if (entries.some((entry) => entry.streaming)) return;
+    if (liveStatus === "live" || liveStatus === "connecting") return;
     const t = setTimeout(() => {
       void persistChatSessionSnapshot(sessionId, usePmChatStore.getState().entries);
     }, 700);
     return () => clearTimeout(t);
-  }, [entries, sessionId]);
+  }, [entries, sessionId, liveStatus]);
 
   return (
     <div
       id="pm-chat-root"
       ref={chatRootRef}
-      className="relative flex h-full min-h-0 flex-1 flex-row items-stretch bg-white dark:bg-surface-dark"
+      className="relative flex h-full min-h-0 flex-1 flex-row items-stretch bg-[var(--pm-chat-transcript)] dark:bg-[var(--pm-chat-transcript)]"
       role="application"
       aria-label="Tanit chat"
     >

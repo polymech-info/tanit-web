@@ -154,6 +154,7 @@ function formatRunElapsed(ms: number): string {
 
 function AgentRunningStrip() {
   const agents = usePmChatStore((s) => s.activeAgents);
+  const postStopAgent = usePmChatStore((s) => s.postStopAgent);
   const running = agents.filter((a) => a.status === "running");
   const startedAt = running.reduce<number | null>((earliest, agent) => {
     const t0 = agent.startedAt;
@@ -169,16 +170,41 @@ function AgentRunningStrip() {
   }, []);
 
   const elapsed = formatRunElapsed(now - (startedAt ?? fallbackStart.current));
+  const instruction = [...running]
+    .reverse()
+    .map((agent) => String(agent.instruction || "").trim())
+    .find(Boolean) || "";
 
   return (
     <div className="mx-1 mb-1 rounded border border-violet-300/60 bg-violet-50/60 px-2 py-1 dark:border-violet-700/50 dark:bg-violet-900/20">
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-violet-500" />
-        <span className="min-w-0 truncate text-[10px] font-medium uppercase tracking-wide text-violet-700 dark:text-violet-300">
+        <span className="min-w-0 flex-1 truncate text-[10px] font-medium uppercase tracking-wide text-violet-700 dark:text-violet-300">
           {t("agentRunning")}
           <span className="normal-case tracking-normal tabular-nums"> · {elapsed}</span>
         </span>
+        <button
+          type="button"
+          className="inline-flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-violet-800 hover:bg-violet-100 dark:text-violet-200 dark:hover:bg-violet-950/60"
+          title={t("btnStop")}
+          aria-label={t("btnStop")}
+          onClick={() => {
+            for (const agent of running)
+              postStopAgent(agent.id);
+          }}
+        >
+          <IconStop />
+          <span className="text-[10px] font-semibold uppercase tracking-wide">{t("btnStop")}</span>
+        </button>
       </div>
+      {instruction ? (
+        <p
+          className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-300"
+          title={instruction}
+        >
+          {instruction}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -226,6 +252,7 @@ function LiveLiveStrip() {
   const sourceLabel = usePmChatStore((s) => s.liveSourceLabel);
   const videoOn = usePmChatStore((s) => s.liveVideoOn);
   const micMuted = usePmChatStore((s) => s.liveMicMuted);
+  const livePartial = usePmChatStore((s) => s.liveUserPartial || s.liveTranscript);
   const toggleLiveMic = usePmChatStore((s) => s.toggleLiveMic);
   const toggleLiveVideo = usePmChatStore((s) => s.toggleLiveVideo);
   if (status !== "live" && status !== "connecting") return null;
@@ -233,7 +260,7 @@ function LiveLiveStrip() {
   const after = (sourceLabel || source || t("liveShareVoiceOnly")).trim();
   const canControl = status === "live" || status === "connecting";
   return (
-    <div className="mx-1 mb-1 rounded border border-emerald-300/60 bg-emerald-50/60 px-2 py-1 dark:border-emerald-700/50 dark:bg-emerald-900/20">
+    <div className="mx-1 mt-1.5 mb-1 rounded border border-emerald-300/60 bg-emerald-50/60 px-2 dark:border-emerald-700/50 dark:bg-emerald-900/20">
       <div className="flex items-center gap-1.5">
         <span
           className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -283,6 +310,11 @@ function LiveLiveStrip() {
           </>
         ) : null}
       </div>
+      {livePartial ? (
+        <p className="mt-0.5 max-h-16 overflow-y-auto whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-300">
+          {livePartial}
+        </p>
+      ) : null}
     </div>
   );
 }

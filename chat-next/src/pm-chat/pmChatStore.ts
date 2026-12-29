@@ -229,6 +229,7 @@ export type ActiveAgent = {
   logPath?: string;
   sessionId?: string;
   chatSessionId?: string;
+  instruction?: string;
   error?: string;
 };
 
@@ -626,6 +627,11 @@ export type PmChatStore = {
   liveSourceLabel: string;
   liveVideoOn: boolean;
   liveMicMuted: boolean;
+  liveUserPartial: string;
+  liveTranscript: string;
+  liveUserEntryId: number | null;
+  liveAsstEntryId: number | null;
+  liveCommittedUser: string;
   /** Accumulated transcript of the model's spoken audio for the live session. */
   realtimeTranscript: string;
   /** Accumulated assistant text deltas for the live session. */
@@ -764,6 +770,9 @@ export type PmChatStore = {
   onLiveState: (state: { video?: boolean; muted?: boolean }) => void;
   onLiveError: (message: string) => void;
   onLiveDone: () => void;
+  onLiveUserTranscript: (text: string, final: boolean) => void;
+  onLiveTranscriptDelta: (delta: string) => void;
+  onLiveResponseDone: () => void;
   /** Host callbacks for the realtime session lifecycle. */
   onRealtimeReady: () => void;
   onRealtimeTextDelta: (delta: string) => void;
@@ -1053,6 +1062,109 @@ function shouldAutoSendOnStatus(): boolean {
   }
 }
 
+let livePaintRaf = 0;
+let liveUserPaint: string | null = null;
+let liveAsstPaint = "";
+
+function scheduleLivePaint() {
+  if (livePaintRaf) return;
+  livePaintRaf = requestAnimationFrame(() => {
+    livePaintRaf = 0;
+    flushLivePaint();
+  });
+}
+
+function queueLiveUserPaint(text: string) {
+  liveUserPaint = text;
+  scheduleLivePaint();
+}
+
+function queueLiveAssistantPaint(delta: string) {
+  liveAsstPaint += delta;
+  scheduleLivePaint();
+}
+
+function applyLiveUserPartial(spoken: string) {
+  usePmChatStore.setState((s) => {
+    if (s.liveUserEntryId != null) {
+      return {
+        liveUserPartial: spoken,
+        liveCommittedUser: "",
+        entries: s.entries.map((e) =>
+          e.id === s.liveUserEntryId ? { ...e, text: spoken, streaming: true } : e,
+        ),
+      };
+    }
+    const id = s.nextId;
+    return {
+      liveUserPartial: spoken,
+      liveCommittedUser: "",
+      liveUserEntryId: id,
+      entries: [
+        ...s.entries,
+        { id, role: "user" as const, text: spoken, ts: Date.now(), streaming: true },
+      ],
+      nextId: s.nextId + 1,
+    };
+  });
+}
+
+function applyLiveAssistantDelta(delta: string) {
+  usePmChatStore.setState((s) => {
+    if (s.liveAsstEntryId != null) {
+      return {
+        entries: s.entries.map((e) =>
+          e.id === s.liveAsstEntryId ? { ...e, text: e.text + delta, streaming: true } : e,
+        ),
+        liveTranscript: s.liveTranscript + delta,
+      };
+    }
+    const id = s.nextId;
+    return {
+      entries: [
+        ...s.entries,
+        {
+          id,
+          role: "assistant" as const,
+          text: delta,
+          ts: Date.now(),
+          assistantKind: "voice" as const,
+          streaming: true,
+        },
+      ],
+      nextId: s.nextId + 1,
+      liveAsstEntryId: id,
+      liveTranscript: delta,
+    };
+  });
+}
+
+function flushLivePaint() {
+  if (livePaintRaf) {
+    cancelAnimationFrame(livePaintRaf);
+    livePaintRaf = 0;
+  }
+  const user = liveUserPaint;
+  const asst = liveAsstPaint;
+  liveUserPaint = null;
+  liveAsstPaint = "";
+  if (user != null) applyLiveUserPartial(user);
+  if (asst) applyLiveAssistantDelta(asst);
+}
+
+function finalizeLiveUserBubble() {
+  usePmChatStore.setState((s) => {
+    if (s.liveUserEntryId == null) return s;
+    return {
+      entries: s.entries.map((e) =>
+        e.id === s.liveUserEntryId ? { ...e, streaming: false } : e,
+      ),
+      liveUserEntryId: null,
+      liveUserPartial: "",
+    };
+  });
+}
+
 export const usePmChatStore = create<PmChatStore>((set, get) => ({
   i18nRev: 0,
   locale: readHostLocale() || (typeof navigator !== "undefined" ? navigator.language : "") || "en",
@@ -1089,6 +1201,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
   liveSourceLabel: "",
   liveVideoOn: false,
   liveMicMuted: false,
+  liveUserPartial: "",
+  liveTranscript: "",
+  liveUserEntryId: null,
+  liveAsstEntryId: null,
+  liveCommittedUser: "",
   realtimeTranscript: "",
   realtimeText: "",
   realtimeError: "",
@@ -1560,6 +1677,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
       liveSourceLabel: label,
       liveVideoOn: videoOn && !!videoInput,
       liveMicMuted: false,
+      liveUserPartial: "",
+      liveTranscript: "",
+      liveUserEntryId: null,
+      liveAsstEntryId: null,
+      liveCommittedUser: "",
     });
     const msg: Record<string, unknown> = {
       kind: "liveStart",
@@ -1621,6 +1743,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
     const text = String(message || "").trim();
     const wasActive = get().liveStatus === "connecting" || get().liveStatus === "live";
     stopChromeTabShare();
+    flushLivePaint();
+    get().onLiveResponseDone();
+    const pending = get().liveUserPartial.trim();
+    if (pending) get().onLiveUserTranscript(pending, true);
+    else finalizeLiveUserBubble();
     set({
       liveStatus: "idle",
       liveError: "",
@@ -1628,6 +1755,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
       liveSourceLabel: "",
       liveVideoOn: false,
       liveMicMuted: false,
+      liveUserPartial: "",
+      liveTranscript: "",
+      liveUserEntryId: null,
+      liveAsstEntryId: null,
+      liveCommittedUser: "",
     });
     if (text) {
       const line = /^error:\s/i.test(text) ? text : t("realtimeErrorLabel", { message: text });
@@ -1638,6 +1770,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
 
   onLiveDone() {
     stopChromeTabShare();
+    flushLivePaint();
+    get().onLiveResponseDone();
+    const pending = get().liveUserPartial.trim();
+    if (pending) get().onLiveUserTranscript(pending, true);
+    else finalizeLiveUserBubble();
     set({
       liveStatus: "idle",
       liveError: "",
@@ -1645,6 +1782,65 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
       liveSourceLabel: "",
       liveVideoOn: false,
       liveMicMuted: false,
+      liveUserPartial: "",
+      liveTranscript: "",
+      liveUserEntryId: null,
+      liveAsstEntryId: null,
+      liveCommittedUser: "",
+    });
+  },
+
+  onLiveUserTranscript(text: string, final: boolean) {
+    const spoken = String(text || "");
+    if (!final) {
+      queueLiveUserPaint(spoken);
+      return;
+    }
+    flushLivePaint();
+    const line = spoken.trim();
+    set({ liveUserPartial: "" });
+    if (!line) {
+      set({ liveUserEntryId: null });
+      return;
+    }
+    if (get().liveCommittedUser === line && get().liveUserEntryId == null) return;
+    set((s) => {
+      if (s.liveUserEntryId != null) {
+        return {
+          entries: s.entries.map((e) =>
+            e.id === s.liveUserEntryId ? { ...e, text: line, streaming: false } : e,
+          ),
+          liveUserEntryId: null,
+          liveCommittedUser: line,
+        };
+      }
+      return {
+        entries: [...s.entries, { id: s.nextId, role: "user" as const, text: line, ts: Date.now() }],
+        nextId: s.nextId + 1,
+        liveUserEntryId: null,
+        liveCommittedUser: line,
+      };
+    });
+  },
+
+  onLiveTranscriptDelta(delta: string) {
+    if (!delta) return;
+    queueLiveAssistantPaint(delta);
+  },
+
+  onLiveResponseDone() {
+    flushLivePaint();
+    set((s) => {
+      const id = s.liveAsstEntryId;
+      if (id == null) return { liveAsstEntryId: null, liveTranscript: "", liveCommittedUser: "" };
+      const entries = s.entries.map((e) => {
+        if (e.id !== id) return e;
+        const next = { ...e, streaming: false };
+        return e.assistantKind === "voice" && isVoiceAck(e.text)
+          ? { ...next, assistantKind: "voice_ack" as const }
+          : next;
+      });
+      return { entries, liveAsstEntryId: null, liveTranscript: "", liveCommittedUser: "" };
     });
   },
 
