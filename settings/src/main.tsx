@@ -2764,13 +2764,18 @@ function App() {
     setChat((prev) => (prev.stt_model === resolved ? prev : { ...prev, stt_model: resolved }));
   }, [chat.stt_provider, chat.stt_model, localWhisperModels]);
 
+  async function persistProviderRows() {
+    if (!tabLoadState.current.providers || rows.length === 0) return;
+    await rpc("settingsProvidersSave", {
+      providers: rows.map((r) => ({ id: r.id, apiKey: r.apiKey, baseUrl: r.baseUrl, authMode: r.authMode || "auto" })),
+    });
+  }
+
   async function saveProvidersAndClose() {
     setBusy(true);
     setError("");
     try {
-      await rpc("settingsProvidersSave", {
-        providers: rows.map((r) => ({ id: r.id, apiKey: r.apiKey, baseUrl: r.baseUrl, authMode: r.authMode || "auto" })),
-      });
+      await persistProviderRows();
       hostPost({ t: "cweb_close" });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -3365,6 +3370,7 @@ function App() {
         return next;
       });
       await rpc("settingsChatSave", normalizeChatSettings(chat) as unknown as Record<string, unknown>);
+      await persistProviderRows();
       hostPost({ t: "cweb_close" });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -3721,6 +3727,7 @@ function App() {
 
   async function saveAllAgentSettings() {
     await rpc("settingsChatSave", normalizeChatSettings(chat) as unknown as Record<string, unknown>);
+    await persistProviderRows();
     if (homeLlmToolsAvailable && tabLoadState.current.tools)
       await saveTools();
     if (homeLlmSkillsAvailable && tabLoadState.current.skills)

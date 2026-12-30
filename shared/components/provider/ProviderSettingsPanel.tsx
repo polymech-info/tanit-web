@@ -86,6 +86,14 @@ function oauthEnabled(providerId: string): boolean {
   return providerId === "openrouter" || providerId === "openai" || providerId === "huggingface";
 }
 
+function officialCloudProviderBase(providerId: string, baseUrl: string): boolean {
+  const b = baseUrl.trim().replace(/\/+$/, "").toLowerCase();
+  if (!b) return true;
+  if (providerId === "openrouter") return b.includes("openrouter.ai");
+  if (providerId === "openai") return b.includes("api.openai.com");
+  return true;
+}
+
 function hubUrlLocked(providerId: string): boolean {
   return providerId === "huggingface";
 }
@@ -340,8 +348,9 @@ function ProviderCard({
 }) {
   const tr = useT();
   const mode: ProviderAuthMode = (row.authMode as ProviderAuthMode) || "auto";
-  const showApiKey = mode !== "oauth";
-  const showOAuth = oauthEnabled(row.id) && mode !== "api_key";
+  const officialBase = officialCloudProviderBase(row.id, row.baseUrl);
+  const showApiKey = mode !== "oauth" || !officialBase;
+  const showOAuth = oauthEnabled(row.id) && mode !== "api_key" && officialBase;
 
   const locked = !!row.trialLocked;
   const overlayLabel = trialOverlayLabel || "Trial Ended";
