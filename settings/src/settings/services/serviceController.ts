@@ -67,6 +67,7 @@ export function driveLogLevel(value: string | undefined): string {
 
 export type ServicesReply = {
   services?: ServiceRow[];
+  trayAutostart?: boolean;
   trayStartup?: boolean;
   agentServe?: AgentServe;
   nodeServe?: NodeServe;
@@ -104,10 +105,16 @@ export const DEFAULT_MCP: McpServe = {
 
 export const DEFAULT_DRIVE: DriveServe = {
   letter: "T",
-  home: true,
+  home: false,
   homeLetter: "",
   logLevel: "info",
 };
+
+/** IPC stays on when the status row is missing. Every other service stays off. */
+export function serviceAutostart(id: ServiceId, row: ServiceRow | undefined): boolean {
+  if (row) return row.autostart;
+  return id === "ipc";
+}
 
 export function normalizeDriveLetter(raw: string): string {
   const letter = raw.trim().toUpperCase().replace(/[^A-Z]/g, "").charAt(0);
@@ -303,6 +310,7 @@ export function useServiceController(rpc: Rpc) {
   const [phase, setPhase] = useState<Partial<Record<ServiceId, Phase>>>({});
   const [fault, setFault] = useState<Partial<Record<ServiceId, string>>>({});
   const [pageError, setPageError] = useState<string | null>(null);
+  const [trayAutostart, setTrayAutostartOn] = useState(false);
   const [trayStartup, setTrayStartupOn] = useState(false);
   const [trayStartupBusy, setTrayStartupBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -312,6 +320,7 @@ export function useServiceController(rpc: Rpc) {
   const adopt = useCallback((data: ServicesReply) => {
     const nextRows = Array.isArray(data.services) ? data.services : [];
     setRows(nextRows);
+    if (typeof data.trayAutostart === "boolean") setTrayAutostartOn(data.trayAutostart);
     if (typeof data.trayStartup === "boolean") setTrayStartupOn(data.trayStartup);
     if (data.agentServe) {
       const next = {
@@ -338,7 +347,7 @@ export function useServiceController(rpc: Rpc) {
       const next = {
         ...DEFAULT_DRIVE,
         letter: normalizeDriveLetter(data.driveServe.letter ?? DEFAULT_DRIVE.letter),
-        home: data.driveServe.home !== false,
+        home: data.driveServe.home === true,
         homeLetter: optionalDriveLetter(data.driveServe.homeLetter ?? ""),
         logLevel: driveLogLevel(data.driveServe.logLevel),
       };
@@ -433,11 +442,11 @@ export function useServiceController(rpc: Rpc) {
     }
   };
 
-  const saveTrayStartup = async (on: boolean) => {
+  const saveTrayFlag = async (payload: { trayAutostart?: boolean; trayStartup?: boolean }) => {
     setTrayStartupBusy(true);
     setPageError(null);
     try {
-      const data = await rpc<ServicesReply>("settingsServicesSet", { trayStartup: on });
+      const data = await rpc<ServicesReply>("settingsServicesSet", payload);
       adopt(data);
       return true;
     } catch (err) {
@@ -547,7 +556,7 @@ export function useServiceController(rpc: Rpc) {
     setBusyId(id);
     setFault((prev) => ({ ...prev, [id]: "" }));
     try {
-      const payload: Record<string, unknown> = { id, autostart: autostart ?? row?.autostart !== false };
+      const payload: Record<string, unknown> = { id, autostart: autostart ?? serviceAutostart(id, row) };
       if (id === "agent") {
         payload.agent = {
           ...agent,
@@ -614,9 +623,11 @@ export function useServiceController(rpc: Rpc) {
     busyId,
     runningCount,
     stoppedCount,
+    trayAutostart,
     trayStartup,
     trayStartupBusy,
-    setTrayStartup: saveTrayStartup,
+    setTrayAutostart: (on: boolean) => saveTrayFlag({ trayAutostart: on }),
+    setTrayStartup: (on: boolean) => saveTrayFlag({ trayStartup: on }),
     load,
     start: (id: ServiceId) => command(id, "settingsServicesRun", "starting"),
     stop: (id: ServiceId) => command(id, "settingsServicesStop", "stopping"),

@@ -139,6 +139,8 @@ export type Translation = {
   svcCountRunning: string;
   svcCountStopped: string;
   svcStartWhen: string;
+  svcStartTray: string;
+  svcStartTrayHelp: string;
   svcStartWithWindows: string;
   svcStartWithWindowsHelp: string;
   svcAdvanced: string;
@@ -424,6 +426,7 @@ export type Translation = {
   ipcKindDaemon: string;
   ipcKindAssistant: string;
   ipcKindLlmAgent: string;
+  ipcKindNode: string;
   ipcDetailsTitle: string;
   ipcStatus: string;
   ipcStatusRunning: string;
@@ -431,6 +434,8 @@ export type Translation = {
   ipcType: string;
   ipcStarted: string;
   ipcFolder: string;
+  ipcInstall: string;
+  ipcExecutable: string;
   ipcHelpers: string;
   ipcRunningWork: string;
   ipcSessions: string;

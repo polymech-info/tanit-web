@@ -9,6 +9,7 @@ import { formatT, useT } from "@/i18n/I18nContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ServiceDetailPane } from "./ServiceDetails";
 import {
+  serviceAutostart,
   useServiceController,
   useServiceLogTail,
   type Phase,
@@ -130,6 +131,18 @@ export function ServicesPage({ rpc }: { rpc: Rpc }) {
         <label className="pm-custom-check-field m-0 flex w-full cursor-pointer items-start gap-2">
           <Checkbox
             className="mt-0.5"
+            checked={controller.trayAutostart}
+            disabled={controller.trayStartupBusy || !!controller.pageError}
+            onCheckedChange={(checked) => void controller.setTrayAutostart(checked === true)}
+          />
+          <span>
+            <span className="font-medium text-foreground">{tr.svcStartTray}</span>
+            <span className="mt-0.5 block text-muted-foreground">{tr.svcStartTrayHelp}</span>
+          </span>
+        </label>
+        <label className="pm-custom-check-field m-0 flex w-full cursor-pointer items-start gap-2">
+          <Checkbox
+            className="mt-0.5"
             checked={controller.trayStartup}
             disabled={controller.trayStartupBusy || !!controller.pageError}
             onCheckedChange={(checked) => void controller.setTrayStartup(checked === true)}
@@ -180,7 +193,7 @@ export function ServicesPage({ rpc }: { rpc: Rpc }) {
                     ? controller.shownPhase(id, row.running)
                     : controller.pageError ? "unknown" : "stopped";
                   const Icon = ICONS[id];
-                  const autostartOn = row?.autostart !== false;
+                  const autostartOn = serviceAutostart(id, row);
                   const endpoint = serviceEndpoint(tr, id, phase, autostartOn, controller);
                   const autostartOff = !autostartOn;
                   return (
@@ -235,10 +248,10 @@ export function ServicesPage({ rpc }: { rpc: Rpc }) {
                 logPath={serviceLog.path}
                 onRefreshLog={serviceLog.refresh}
                 onClearLog={() => void serviceLog.clearLog()}
-                autostart={selected?.autostart !== false}
+                autostart={serviceAutostart(selectedId, selected)}
                 phase={selectedPhase}
                 phaseLabel={phaseLabel(tr, selectedPhase)}
-                endpoint={serviceEndpoint(tr, selectedId, selectedPhase, selected?.autostart !== false, controller)}
+                endpoint={serviceEndpoint(tr, selectedId, selectedPhase, serviceAutostart(selectedId, selected), controller)}
                 controller={controller}
               />
             </div>

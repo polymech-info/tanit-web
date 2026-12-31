@@ -27,6 +27,7 @@ export type IpcTreePanelLabels = {
   kindDaemon: string;
   kindAssistant: string;
   kindLlmAgent: string;
+  kindNode: string;
   detailsTitle: string;
   status: string;
   statusRunning: string;
@@ -34,6 +35,8 @@ export type IpcTreePanelLabels = {
   type: string;
   started: string;
   folder: string;
+  install: string;
+  executable: string;
   helpers: string;
   runningWork: string;
   sessions: string;
@@ -151,6 +154,7 @@ function kindLabel(kind: string | undefined, labels: IpcTreePanelLabels): string
     case "daemon": return labels.kindDaemon;
     case "assistant": return labels.kindAssistant;
     case "llm-agent": return labels.kindLlmAgent;
+    case "node": return labels.kindNode;
     default: return labels.unknown;
   }
 }
@@ -277,7 +281,7 @@ function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-slate-100 py-1.5 first:border-t-0 dark:border-slate-800">
       <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
-      <span className="truncate text-right text-sm text-slate-700 dark:text-slate-200">{value}</span>
+      <span className="truncate text-right text-sm text-slate-700 dark:text-slate-200" title={value}>{value}</span>
     </div>
   );
 }
@@ -387,7 +391,7 @@ export function IpcTreePanel({
                       <span
                         className={`h-2 w-2 shrink-0 rounded-full ${row.orphaned ? "bg-amber-500" : "bg-emerald-500"}`}
                       />
-                      <span className="min-w-0 flex-1 truncate">{row.commandLabel || basename(row.cwd) || kindLabel(row.kind, labels)}</span>
+                      <span className="min-w-0 flex-1 truncate">{row.commandLabel || basename(row.installRoot) || basename(row.cwd) || kindLabel(row.kind, labels)}</span>
                       {partitionActivityResources(row).services.length > 0 ? (
                         <span className="shrink-0 text-[10px] uppercase tracking-wide text-emerald-600 dark:text-emerald-300">MCP</span>
                       ) : null}
@@ -431,13 +435,15 @@ export function IpcTreePanel({
                     </span>
                   ) : null}
                 </div>
-                <p className="truncate text-sm text-slate-500 dark:text-slate-400" title={current.cwd}>{current.commandLabel ? kindLabel(current.kind, labels) : basename(current.cwd)}</p>
+                <p className="truncate text-sm text-slate-500 dark:text-slate-400" title={current.installRoot || current.cwd}>{current.commandLabel ? kindLabel(current.kind, labels) : (basename(current.installRoot) || basename(current.cwd))}</p>
               </div>
               <StatusPill orphaned={current.orphaned} labels={labels} />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white px-3 py-1 dark:border-slate-700 dark:bg-slate-900">
               {formatTime(current.startedUnixMs) ? <MetaRow label={labels.started} value={formatTime(current.startedUnixMs)} /> : null}
+              {current.installRoot ? <MetaRow label={labels.install} value={current.installRoot} /> : null}
+              {current.exe ? <MetaRow label={labels.executable} value={current.exe} /> : null}
               {current.cwd ? <MetaRow label={labels.folder} value={basename(current.cwd)} /> : null}
               {helpers === 0 ? <MetaRow label={labels.helpers} value={String(helpers)} /> : null}
               {runIds.length === 0 ? <MetaRow label={labels.runningWork} value={String(runIds.length)} /> : null}

@@ -264,6 +264,10 @@ export type IpcTreeRow = {
   orphaned?: boolean;
   orphanReason?: string;
   cwd?: string;
+  /** Process image path. */
+  exe?: string;
+  /** Install or dist folder that owns `exe`. */
+  installRoot?: string;
   transport?: string;
   endpoint?: string;
   startedUnixMs?: number;
@@ -1067,6 +1071,8 @@ export function createRunIpcTreeDevResult(): ProviderRpcResult<IpcTreePayload> {
           transport: "tcp",
           endpoint: "54000",
           cwd: "C:\\Users\\demo\\pixlwiz",
+          exe: "C:\\Users\\demo\\Tanit\\win-x64\\tanit.exe",
+          installRoot: "C:\\Users\\demo\\Tanit",
           label: "pid:4242 [ui] pid=4242 agents=1 xblox=0 runs=2",
           details: [
             "id:       pid:4242",
@@ -1076,6 +1082,8 @@ export function createRunIpcTreeDevResult(): ProviderRpcResult<IpcTreePayload> {
             "endpoint: tcp:54000",
             "started:  09:00:00",
             "cwd:      C:\\Users\\demo\\pixlwiz",
+            "exe:      C:\\Users\\demo\\Tanit\\win-x64\\tanit.exe",
+            "install:  C:\\Users\\demo\\Tanit",
             "",
             "agents:   1",
             "  - agent:4242:0 regular",
@@ -1121,6 +1129,8 @@ export function createRunIpcTreeDevResult(): ProviderRpcResult<IpcTreePayload> {
           transport: "tcp",
           endpoint: "54021",
           cwd: "C:\\Users\\demo\\pixlwiz\\shots",
+          exe: "C:\\Users\\demo\\Tanit\\win-x64\\tanit-cli.exe",
+          installRoot: "C:\\Users\\demo\\Tanit",
           label: "pid:5310 [cli] pid=5310 resize agents=0 xblox=0 runs=0",
           commandLabel: "resize",
           cmdline: "tanit-cli.exe resize --width 800 --src product.png --dst product@2x.png",
