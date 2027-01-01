@@ -7,6 +7,11 @@ import {
   saveSessionFullLocal,
   type StoredChatSession,
 } from "@pm/shared/chat/chatSessionStorage";
+import { searchStoredChatSessions } from "@pm/shared/chat/chatSessionSearch";
+import {
+  collectSessionArtifactCandidates,
+  searchArtifactCandidates,
+} from "@pm/shared/chat/artifactSearch";
 import {
   attachHostMessageListener,
   deliverHostMessage,
@@ -146,7 +151,7 @@ export function cancelComposerReadyRetry(): void {
 
 export function devProviderRpcMock(req: Record<string, unknown>): Promise<ProviderRpcResult> {
   const m = String(req?.method ?? "");
-  if (m === "listChatSessions" || m === "loadChatSession" || m === "saveChatSession" || m === "deleteChatSession") {
+  if (m === "listChatSessions" || m === "searchChatSessions" || m === "loadChatSession" || m === "saveChatSession" || m === "deleteChatSession") {
     const extra =
       m === "saveChatSession" && req.session && typeof req.session === "object"
         ? { entryCount: Array.isArray((req.session as { entries?: unknown }).entries) ? (req.session as { entries: unknown[] }).entries.length : 0 }
@@ -183,6 +188,26 @@ export function devProviderRpcMock(req: Record<string, unknown>): Promise<Provid
   if (m === "saveChatFields") return Promise.resolve({ ok: true });
   if (m === "listChatSessions") {
     return Promise.resolve({ ok: true, data: { sessions: listSessionsMetaLocal() } });
+  }
+  if (m === "searchChatSessions") {
+    const query = String(req?.query ?? req?.q ?? "");
+    const limit = Number(req?.limit) || 40;
+    const sessions = listSessionsMetaLocal()
+      .map((row) => loadSessionFullLocal(row.id))
+      .filter((row): row is StoredChatSession => row != null);
+    return Promise.resolve({ ok: true, data: { hits: searchStoredChatSessions(sessions, query, limit) } });
+  }
+  if (m === "xbloxArtifactsGet") {
+    return Promise.resolve({ ok: true, data: { version: 1, items: [] } });
+  }
+  if (m === "searchChatArtifacts") {
+    const query = String(req?.query ?? req?.q ?? "");
+    const limit = Number(req?.limit) || 40;
+    const sessions = listSessionsMetaLocal()
+      .map((row) => loadSessionFullLocal(row.id))
+      .filter((row): row is StoredChatSession => row != null);
+    const candidates = sessions.flatMap((session) => collectSessionArtifactCandidates(session));
+    return Promise.resolve({ ok: true, data: { hits: searchArtifactCandidates(candidates, query, limit) } });
   }
   if (m === "loadChatSession") {
     const id = String(req?.id ?? "");

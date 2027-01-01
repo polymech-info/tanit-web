@@ -10,6 +10,18 @@ import {
   type StoredChatEntry,
   type StoredChatSession,
 } from "./chatSessionStorage";
+import {
+  parseChatSearchHits,
+  searchStoredChatSessions,
+  type ChatSearchHit,
+} from "./chatSessionSearch";
+import {
+  collectSessionArtifactCandidates,
+  parseArtifactSearchHits,
+  searchArtifactCandidates,
+  type ArtifactCandidate,
+  type ArtifactSearchHit,
+} from "./artifactSearch";
 
 const LOG_SESS = "[pm-chat:sessions]";
 const CHANGED = "pm-chat-sessions-changed";
@@ -216,6 +228,84 @@ export async function persistChatSessionSnapshot(
   else if (typeof console !== "undefined" && console.warn) console.warn(LOG_SESS, "saveChatSession failed", r.error);
 }
 
+async function searchChatSessionsLocal(query: string, limit: number): Promise<ChatSearchHit[]> {
+  const metas = hasWebProviderHost() ? await listChatSessionsMeta() : listSessionsMetaLocal();
+  const sessions: StoredChatSession[] = [];
+  for (const meta of metas) {
+    const session = hasWebProviderHost()
+      ? await loadChatSessionFull(meta.id)
+      : loadSessionFullLocal(meta.id);
+    if (session) sessions.push(session);
+  }
+  return searchStoredChatSessions(sessions, query, limit);
+}
+
+export async function searchChatSessions(query: string, limit = 40): Promise<ChatSearchHit[]> {
+  const needle = query.trim();
+  if (!needle) return [];
+  if (!hasWebProviderHost())
+    return searchChatSessionsLocal(needle, limit);
+  const r = await callProviderRpc({ method: "searchChatSessions", query: needle, limit });
+  if (r.ok && r.data != null)
+    return parseChatSearchHits(r.data);
+  return searchChatSessionsLocal(needle, limit);
+}
+
+async function loadSessionsForArtifactFallback(): Promise<StoredChatSession[]> {
+  const metas = hasWebProviderHost() ? await listChatSessionsMeta() : listSessionsMetaLocal();
+  const sessions: StoredChatSession[] = [];
+  for (const meta of metas) {
+    const session = hasWebProviderHost()
+      ? await loadChatSessionFull(meta.id)
+      : loadSessionFullLocal(meta.id);
+    if (session) sessions.push(session);
+  }
+  return sessions;
+}
+
+async function loadXbloxArtifactCandidates(): Promise<ArtifactCandidate[]> {
+  if (!hasWebProviderHost()) return [];
+  const r = await callProviderRpc<{ items?: Array<Record<string, unknown>> }>({
+    method: "xbloxArtifactsGet",
+    limit: 0,
+  });
+  if (!r.ok || !r.data || !Array.isArray(r.data.items)) return [];
+  const out: ArtifactCandidate[] = [];
+  for (const item of r.data.items) {
+    const path = String(item.path || "").trim();
+    if (!path) continue;
+    out.push({
+      path,
+      label: String(item.label || "").trim(),
+      source: String(item.source || item.cli || item.src || "xblox").trim() || "xblox",
+      updatedAt: Number(item.ts) || 0,
+    });
+  }
+  return out;
+}
+
+async function searchChatArtifactsLocal(query: string, limit: number): Promise<ArtifactSearchHit[]> {
+  const [sessions, xblox] = await Promise.all([
+    loadSessionsForArtifactFallback(),
+    loadXbloxArtifactCandidates(),
+  ]);
+  const candidates = [...xblox];
+  for (const session of sessions)
+    candidates.push(...collectSessionArtifactCandidates(session));
+  return searchArtifactCandidates(candidates, query, limit);
+}
+
+export async function searchChatArtifacts(query: string, limit = 40): Promise<ArtifactSearchHit[]> {
+  const needle = query.trim();
+  if (!needle) return [];
+  if (!hasWebProviderHost())
+    return searchChatArtifactsLocal(needle, limit);
+  const r = await callProviderRpc({ method: "searchChatArtifacts", query: needle, limit });
+  if (r.ok && r.data != null)
+    return parseArtifactSearchHits(r.data);
+  return searchChatArtifactsLocal(needle, limit);
+}
+
 export async function deleteChatSession(id: string): Promise<void> {
   if (!hasWebProviderHost()) {
     deleteSessionLocal(id);
@@ -227,3 +317,5 @@ export async function deleteChatSession(id: string): Promise<void> {
 }
 
 export type { ChatSessionMeta, StoredChatEntry, StoredChatSession };
+export type { ChatSearchHit };
+export type { ArtifactSearchHit };

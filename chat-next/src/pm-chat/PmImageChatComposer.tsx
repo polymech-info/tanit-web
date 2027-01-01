@@ -34,6 +34,7 @@ import { QuickActionsModal } from "./QuickActionsModal";
 import { FilmstripAddDialog } from "./FilmstripAddDialog";
 import { VideoStyleKitDialog } from "./workflows/VideoStyleKitDialog";
 import { FilmstripCollapsedBar, SelectionFilmStrip } from "./SelectionFilmStrip";
+import { ChatSearchOverlay } from "./ChatSearchOverlay";
 import { ChatToolbar } from "./ChatToolbar";
 import { ToolOutputStrip } from "./ToolOutputStrip";
 import { t } from "./i18n.js";
@@ -756,6 +757,7 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
       {showDesignPresetEditor ? <DesignPresetsModal /> : null}
       {showResizePresetEditor ? <ResizePresetsModal /> : null}
       {voiceInputEnabled ? <SpeechCaptureOverlay /> : null}
+      <ChatSearchOverlay />
     </div>
   );
 }

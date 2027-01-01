@@ -770,6 +770,12 @@ export function settingsDevRpc<T>(
   switch (method) {
     case "listChatSessions":
       return Promise.resolve({ sessions: [] } as T);
+    case "searchChatSessions":
+      return Promise.resolve({ hits: [] } as T);
+    case "searchChatArtifacts":
+      return Promise.resolve({ hits: [] } as T);
+    case "xbloxArtifactsGet":
+      return Promise.resolve({ version: 1, items: [] } as T);
     case "getChatSessionStoreInfo":
       return Promise.resolve({
         backend: "secure-storage",

@@ -9,7 +9,8 @@ import { PixlwizCreditBadge, PixlwizStatusDot } from "./ChatToolbar";
 import { usePmChatStore } from "./pmChatStore";
 import { expandedResizePresetPrompt, type ResizePreset } from "./resizePresets";
 import { isChromeChatHost } from "./chatHost";
-import { IconChevLeft, IconPastSessions, IconPencil } from "./svgIcons";
+import { openChatSearch } from "./chatSearchEvents";
+import { IconChevLeft, IconPastSessions, IconPencil, IconSearch } from "./svgIcons";
 
 
 function SidebarChromePromptSection({ onPresetApplied }: { onPresetApplied?: () => void }) {
@@ -656,11 +657,11 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
           {isOverlay && !onClose ? <IconPastSessions /> : <IconChevLeft />}
         </button>
       </div>
-      {/* New button - fixed at top */}
-      <div className="shrink-0">
+      {/* New + search — same row, search right-aligned */}
+      <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
-          className="block w-full truncate rounded-md border border-transparent px-1.5 py-1.5 text-left text-[14px] font-medium leading-snug text-slate-700 transition-colors hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-surface-dimmed/70 dark:hover:text-slate-50"
+          className="min-w-0 flex-1 truncate rounded-md border border-transparent px-1.5 py-1.5 text-left text-[14px] font-medium leading-snug text-slate-700 transition-colors hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-surface-dimmed/70 dark:hover:text-slate-50"
           title={t("pastSessionsNewTip")}
           onClick={() => {
             onClose?.();
@@ -668,6 +669,18 @@ export function PastSessionsSidebar({ currentSessionId, variant = "permanent", o
           }}
         >
           {t("pastSessionsNew")}
+        </button>
+        <button
+          type="button"
+          className="pm-icon-btn shrink-0"
+          title={t("chatSearchOpenTip")}
+          aria-label={t("chatSearchOpenTip")}
+          onClick={() => {
+            onClose?.();
+            openChatSearch();
+          }}
+        >
+          <IconSearch />
         </button>
       </div>
       <div

@@ -1,6 +1,8 @@
 import { useState } from "react";
 
+import { openChatSearch } from "./chatSearchEvents";
 import { t } from "./i18n.js";
+import { IconSearch } from "./svgIcons";
 
 export type ChatPaneTab = "chat" | "log" | "report" | "debug";
 
@@ -56,10 +58,19 @@ export function ChatPaneTabBar({
           {t("tabDebug")}
         </button>
       ) : null}
+      <button
+        type="button"
+        className="ml-auto mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
+        title={t("chatSearchOpenTip")}
+        aria-label={t("chatSearchOpenTip")}
+        onClick={() => openChatSearch()}
+      >
+        <IconSearch />
+      </button>
       {onReload ? (
         <button
           type="button"
-          className="ml-auto mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:text-slate-800 disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-100"
+          className="mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:text-slate-800 disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-100"
           title={t("tabReloadAgent")}
           aria-label={t("tabReloadAgent")}
           disabled={reloading}
