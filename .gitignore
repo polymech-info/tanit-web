@@ -38,4 +38,5 @@ tests/assets/
 packages/kbot/systems/gptr/gpt-researcher
 dist/embed
 .env
+CopilotKit
 
