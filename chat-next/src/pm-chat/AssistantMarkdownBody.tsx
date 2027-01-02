@@ -1,8 +1,10 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef } from "react";
 
 import { ChatMermaidBlock } from "./ChatMermaidBlock";
 import { splitAssistantMarkdownSegments } from "./assistantMarkdownSegments";
 import { highlightMarkdownCodeBlocks } from "./highlightChatMarkdown";
+
+const LazyGenerativeUIInline = lazy(() => import("./GenerativeUIInline"));
 
 type Props = {
   text: string;
@@ -29,7 +31,7 @@ export function AssistantMarkdownBody({
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const segments = useMemo(
-    () => splitAssistantMarkdownSegments(text, folderHint, { linkifyLocalPaths: !streaming }),
+    () => splitAssistantMarkdownSegments(text, folderHint, { linkifyLocalPaths: !streaming, streaming }),
     [text, folderHint, streaming],
   );
   const highlightKey = useMemo(
@@ -53,6 +55,27 @@ export function AssistantMarkdownBody({
       {segments.map((seg, i) => {
         if (seg.type === "mermaid") {
           return <ChatMermaidBlock key={seg.key} chart={seg.chart} />;
+        }
+        if (seg.type === "a2ui-pending") {
+          return (
+            <div key={seg.key} className="pm-a2ui-fallback inline-flex items-center gap-2">
+              <span
+                className="inline-block h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500 dark:border-slate-600 dark:border-t-blue-400"
+                aria-hidden
+              />
+              <span>Rendering UI…</span>
+            </div>
+          );
+        }
+        if (seg.type === "a2ui") {
+          return (
+            <Suspense
+              key={seg.key}
+              fallback={<div className="pm-a2ui-fallback">Loading UI…</div>}
+            >
+              <LazyGenerativeUIInline raw={seg.raw} />
+            </Suspense>
+          );
         }
         return (
           <div

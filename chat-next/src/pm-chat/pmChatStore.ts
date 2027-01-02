@@ -5,6 +5,7 @@ import type { StoredChatSession } from "@pm/shared/chat/chatSessionStorage";
 import { chatCredit, createChatProviderClient, type ChatProviderClient } from "@pm/shared/providers/chatProviderClient";
 import type { ChatPresetRow } from "@pm/shared/providers/types";
 import { isChromeChatHost, isWebChatHost, noteChromeResume, postToChromeHost, readChromePageSelection } from "./chatHost";
+import { PM_A2UI_ENABLED } from "./chatConstants";
 import { CHROME_TAB_SOURCE, startChromeTabShare, stopChromeTabShare } from "./chromeLiveTab";
 import { createWebChatProviderClient } from "./webHost";
 import { defaultChatPresetId, pickChatPresetId, readChromePresetCache, writeChromePresetCache } from "./chromePresetCache";
@@ -210,7 +211,17 @@ function readShowToolCalls(): boolean {
 
 let suppressChatWebHostPost = 0;
 let chatWebToHostTimer: ReturnType<typeof setTimeout> | null = null;
-export type ChatEntryRole = "user" | "assistant" | "tool" | "system" | "error" | "image" | "file" | "shell" | "thinking" | "ask" | "consent";
+export type ChatEntryRole = "user" | "assistant" | "tool" | "system" | "error" | "image" | "file" | "shell" | "thinking" | "ask" | "consent" | "ui";
+
+/** Declarative generative UI surface (A2UI v0.9/v1.0 trial). */
+export interface GenerativeUI {
+  format: "a2ui";
+  surfaceId: string;
+  messages: unknown[];
+  fallback?: string;
+  status?: "streaming" | "ready" | "answered" | "expired";
+  answeredSummary?: string;
+}
 
 /** Modality the agent's `ask_user` tool requested for this inline form. */
 export type AskUserKind = "text" | "choice" | "multi_choice" | "confirm";
@@ -342,6 +353,8 @@ export type ChatEntry = {
   streaming?: boolean;
   /** Reasoning blocks for `role === "thinking"` (one collapsible row per run). */
   thinkingBlocks?: string[];
+  /** Declarative A2UI surface for `role === "ui"`. */
+  ui?: GenerativeUI;
 };
 
 export type QuickAction = { id: string; name: string; prompt: string; icon: string };
@@ -886,6 +899,8 @@ export type PmChatStore = {
   resetAssistantStream: (o: AgentStreamPayload) => void;
   /** Append model reasoning for the current run (collapsed thinking row). */
   appendThinking: (o: AgentStreamPayload) => void;
+  /** Insert or update an inline A2UI surface (`role === "ui"`). */
+  appendUi: (ui: GenerativeUI) => void;
   /** Create a shell entry when a run command starts (before any output). */
   startRun: (runId: string, command: string) => void;
   /** Append a stdout/stderr chunk from a running `run` shell tool. Creates a new shell entry on first chunk. */
@@ -2478,8 +2493,113 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
             ts: now - 5000,
             folderHint: "C:\\photos\\trip",
           },
+          ...(PM_A2UI_ENABLED
+            ? [
+                {
+                  id: base + 19,
+                  role: "ui" as const,
+                  text: "Video export settings",
+                  ts: now - 2000,
+                  ui: {
+                    format: "a2ui" as const,
+                    surfaceId: "demo-video-export",
+                    status: "ready" as const,
+                    fallback: "Video export settings: H.265, CRF 22, include audio.",
+                    messages: [
+                      {
+                        version: "v0.9",
+                        createSurface: {
+                          surfaceId: "demo-video-export",
+                          catalogId: "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
+                        },
+                      },
+                      {
+                        version: "v0.9",
+                        updateComponents: {
+                          surfaceId: "demo-video-export",
+                          components: [
+                            { id: "root", component: "Card", child: "col" },
+                            {
+                              id: "col",
+                              component: "Column",
+                              children: ["title", "subtitle", "codec", "quality", "audio", "actions"],
+                            },
+                            { id: "title", component: "Text", text: "Video Export Settings", variant: "h3" },
+                            {
+                              id: "subtitle",
+                              component: "Text",
+                              text: "Choose encoding options for `video_product_presentation.mp4`.",
+                              variant: "caption",
+                            },
+                            {
+                              id: "codec",
+                              component: "ChoicePicker",
+                              label: "Codec",
+                              variant: "mutuallyExclusive",
+                              value: { path: "/codec" },
+                              options: [
+                                { label: "H.265 (HEVC)", value: "h265" },
+                                { label: "H.264 (MP4)", value: "h264" },
+                                { label: "AV1", value: "av1" },
+                              ],
+                            },
+                            {
+                              id: "quality",
+                              component: "Slider",
+                              label: "Quality (CRF — lower is sharper)",
+                              min: 16,
+                              max: 32,
+                              value: { path: "/crf" },
+                            },
+                            {
+                              id: "audio",
+                              component: "CheckBox",
+                              label: "Keep original audio track",
+                              value: { path: "/keepAudio" },
+                            },
+                            { id: "actions", component: "Row", children: ["btn_convert", "btn_cancel"] },
+                            { id: "btn_convert_label", component: "Text", text: "Convert Video" },
+                            {
+                              id: "btn_convert",
+                              component: "Button",
+                              child: "btn_convert_label",
+                              variant: "primary",
+                              action: {
+                                event: {
+                                  name: "convert_video",
+                                  context: {
+                                    codec: { path: "/codec" },
+                                    crf: { path: "/crf" },
+                                    keepAudio: { path: "/keepAudio" },
+                                  },
+                                },
+                              },
+                            },
+                            { id: "btn_cancel_label", component: "Text", text: "Skip" },
+                            {
+                              id: "btn_cancel",
+                              component: "Button",
+                              child: "btn_cancel_label",
+                              action: { event: { name: "cancel_export" } },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        version: "v0.9",
+                        updateDataModel: {
+                          surfaceId: "demo-video-export",
+                          path: "/",
+                          value: { codec: ["h265"], crf: 22, keepAudio: true },
+                        },
+                      },
+                    ],
+                  },
+                },
+              ]
+            : []),
         ],
-        nextId: base + 19,
+        nextId: base + 20,
       };
     });
   },
@@ -2524,7 +2644,7 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
   },
 
   applyLoadedSession(session: StoredChatSession & { agentJsonText?: string }) {
-    const allowed: ChatEntryRole[] = ["user", "assistant", "tool", "system", "error", "image", "file", "shell", "thinking"];
+    const allowed: ChatEntryRole[] = ["user", "assistant", "tool", "system", "error", "image", "file", "shell", "thinking", "ui"];
     const entries: ChatEntry[] = session.entries.map((e) => {
       const ctx = (e as { contextPaths?: unknown }).contextPaths;
       const contextPaths =
@@ -2551,6 +2671,11 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
       const rawAk = (e as { assistantKind?: unknown }).assistantKind;
       const assistantKind =
         rawAk === "voice" || rawAk === "voice_ack" || rawAk === "agent" ? rawAk : undefined;
+      const rawUi = (e as { ui?: unknown }).ui;
+      const ui =
+        rawUi && typeof rawUi === "object" && (rawUi as { format?: unknown }).format === "a2ui"
+          ? (rawUi as GenerativeUI)
+          : undefined;
       return {
         id: e.id,
         role: allowed.includes(e.role as ChatEntryRole) ? (e.role as ChatEntryRole) : "assistant",
@@ -2565,6 +2690,7 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
         ...(agentJsonText ? { agentJsonText } : {}),
         ...(toolProvider ? { toolProvider } : {}),
         ...(toolModel ? { toolModel } : {}),
+        ...(ui ? { ui } : {}),
       };
     });
     let maxId = 0;
@@ -3160,6 +3286,42 @@ export const usePmChatStore = create<PmChatStore>((set, get) => ({
             text,
             thinkingBlocks: [text],
             agentRunId: runId,
+            ts: Date.now(),
+          },
+        ],
+        nextId: s.nextId + 1,
+      };
+    });
+  },
+
+  appendUi(ui: GenerativeUI) {
+    if (!PM_A2UI_ENABLED || !ui || ui.format !== "a2ui") return;
+    set((s) => {
+      const idx = ui.surfaceId
+        ? findLastChatEntryIndex(s.entries, (e) => e.role === "ui" && e.ui?.surfaceId === ui.surfaceId)
+        : -1;
+      if (idx >= 0) {
+        const prev = s.entries[idx]!;
+        const mergedMessages = [...(prev.ui?.messages ?? []), ...(ui.messages ?? [])];
+        const entries = s.entries.map((e, i) =>
+          i === idx
+            ? {
+                ...e,
+                text: ui.fallback || e.text,
+                ui: { ...prev.ui, ...ui, messages: mergedMessages },
+              }
+            : e,
+        );
+        return { entries };
+      }
+      return {
+        entries: [
+          ...s.entries,
+          {
+            id: s.nextId,
+            role: "ui" as const,
+            text: ui.fallback || "",
+            ui,
             ts: Date.now(),
           },
         ],

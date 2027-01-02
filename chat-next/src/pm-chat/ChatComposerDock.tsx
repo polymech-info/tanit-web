@@ -176,7 +176,7 @@ function AgentRunningStrip() {
     .find(Boolean) || "";
 
   return (
-    <div className="mx-1 mb-1 rounded border border-violet-300/60 bg-violet-50/60 px-2 py-1 dark:border-violet-700/50 dark:bg-violet-900/20">
+    <div className="mx-1 mb-1 rounded border border-violet-300/60 bg-violet-50/60 px-2 py-1 mt-1 dark:border-violet-700/50 dark:bg-violet-900/20">
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-violet-500" />
         <span className="min-w-0 flex-1 truncate text-[10px] font-medium uppercase tracking-wide text-violet-700 dark:text-violet-300">

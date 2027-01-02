@@ -5,7 +5,7 @@
 
 export type StreamChatEntry = {
   id: number;
-  role: "user" | "assistant" | "tool" | "system" | "error" | "image" | "file" | "shell" | "consent" | "ask";
+  role: "user" | "assistant" | "tool" | "system" | "error" | "image" | "file" | "shell" | "thinking" | "consent" | "ask" | "ui";
   text: string;
   ts?: number;
   agentRunId?: string;

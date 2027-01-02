@@ -628,6 +628,68 @@ html.dark .guest-pair-error {
     padding-top: 0.35rem;
     border-top: 1px solid rgb(148 163 184 / 0.18);
   }
+  /* A2UI generative UI card (trial) — syncs Shadow DOM tokens with Tanit light/dark theme */
+  .pm-a2ui-card {
+    color-scheme: light;
+    margin: 0.35rem 0;
+    color: var(--pm-color-foreground);
+    --a2ui-color-background: var(--pm-chat-transcript);
+    --a2ui-color-on-background: var(--pm-color-foreground);
+    --a2ui-color-surface: var(--pm-color-popover);
+    --a2ui-color-on-surface: var(--pm-color-foreground);
+    --a2ui-color-primary: #2563eb;
+    --a2ui-color-on-primary: #ffffff;
+    --a2ui-color-secondary: #edebe9;
+    --a2ui-color-on-secondary: #323130;
+    --a2ui-color-border: var(--pm-color-border);
+    --a2ui-border: 1px solid var(--pm-color-border);
+    --a2ui-border-radius: 0.5rem;
+    --a2ui-color-input: #ffffff;
+    --a2ui-color-on-input: var(--pm-color-foreground);
+    --a2ui-font-size: var(--pm-chat-font-size);
+    --a2ui-grid-base: 0.45rem;
+  }
+  html.dark .pm-a2ui-card {
+    color-scheme: dark;
+    --a2ui-color-background: var(--pm-chat-transcript);
+    --a2ui-color-on-background: var(--pm-color-foreground);
+    --a2ui-color-surface: var(--color-surface-dimmed);
+    --a2ui-color-on-surface: var(--pm-color-foreground);
+    --a2ui-color-primary: #3b82f6;
+    --a2ui-color-on-primary: #ffffff;
+    --a2ui-color-secondary: var(--color-surface-mute);
+    --a2ui-color-on-secondary: #f4f4f5;
+    --a2ui-color-border: var(--pm-color-border);
+    --a2ui-border: 1px solid var(--pm-color-border);
+    --a2ui-color-input: #1f1f1f;
+    --a2ui-color-on-input: var(--pm-color-foreground);
+  }
+  html.dark .pm-a2ui-map-frame {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.92);
+  }
+  .pm-a2ui-fallback {
+    margin: 0.25rem 0;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.375rem;
+    border: 1px dashed var(--pm-color-border);
+    font-size: 0.8125rem;
+    color: var(--pm-color-muted-foreground);
+  }
+  .pm-a2ui-action-chip {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgb(16 185 129 / 0.35);
+    background: rgb(16 185 129 / 0.1);
+    padding: 0.2rem 0.5rem;
+    font-size: 11px;
+    color: #065f46;
+  }
+  html.dark .pm-a2ui-action-chip {
+    color: #6ee7b7;
+  }
   .pm-bubble-row--user {
     @apply flex-row;
   }

@@ -20,6 +20,9 @@
     "css:web-host": "node scripts/build-web-host-css.mjs"
   },
   "dependencies": {
+    "@a2ui/markdown-it": "^0.2.7",
+    "@a2ui/react": "^0.17.3",
+    "@a2ui/web_core": "^0.19.1",
     "@lexical/react": "^0.30.0",
     "@lexical/rich-text": "^0.30.0",
     "@lexical/selection": "^0.30.0",
@@ -74,6 +77,7 @@
     "sonner": "^1.5.0",
     "tailwindcss": "^4.2.2",
     "vaul": "^0.9.0",
+    "zod": "^3.25.76",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

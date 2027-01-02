@@ -298,6 +298,8 @@ export function PmImageChatComposer({ sessionId }: PmImageChatComposerProps) {
       appendThinking: (o: {
         runId?: string; chatSessionId?: string; agentSessionId?: string; text?: string;
       }) => usePmChatStore.getState().appendThinking(o),
+      appendUi: (ui: import("./pmChatStore").GenerativeUI) =>
+        usePmChatStore.getState().appendUi(ui),
       setTurnLlmUsage: (raw: unknown) => usePmChatStore.getState().setTurnLlmUsage(raw),
       appendUser: (text: string) => usePmChatStore.getState().appendUser(text),
       appendContextPaths: (paths: unknown) => {

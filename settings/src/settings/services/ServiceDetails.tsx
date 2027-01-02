@@ -140,10 +140,6 @@ export function ServiceDetailPane({
               </span>
             </p>
             <p className="pm-catalog-detail-desc">{description}</p>
-            <ServiceCommand
-              tr={tr}
-              lines={serviceCommandLines(id, controller.agent, controller.node, controller.mcp, controller.drive)}
-            />
           </div>
           <div className="pm-svc-detail-actions">
             <button
@@ -262,6 +258,11 @@ export function ServiceDetailPane({
           ) : null}
         </footer>
       ) : null}
+
+      <ServiceCommand
+        tr={tr}
+        lines={serviceCommandLines(id, controller.agent, controller.node, controller.mcp, controller.drive)}
+      />
     </div>
   );
 }

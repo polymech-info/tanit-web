@@ -323,10 +323,11 @@ html.dark .pm-svc-tree-phase.is-running { background: #3dba6a; }
 
 .pm-svc-command {
   display: grid;
+  flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 0.3rem 0.5rem;
-  margin-top: 0.25rem;
+  margin: 0;
   max-width: 62ch;
 }
 

@@ -1,7 +1,10 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { PM_A2UI_ENABLED } from "./chatConstants";
 import { buildAssistantTurnMarkdown, buildUserMarkdown, collectReportArtifacts, folderDisplayName, formatChatRelativeTime, reportOutputText } from "./chatTurnFormat";
+
+const LazyGenerativeUIInline = lazy(() => import("./GenerativeUIInline"));
 import { ReportAiDialog } from "./ReportAiDialog";
 import { acceptContextPathOpen, contextPathOpenTitle } from "./contextPathOpen";
 import { llmUsageFooterText, type TurnLlmUsageAggregate } from "./llmUsageFormat";
@@ -1545,7 +1548,7 @@ function TranscriptRow({
   const isUser = e.role === "user";
   const copyText = e.text || "";
   const showCopy =
-    e.role !== "tool" && e.role !== "file" && e.role !== "thinking"
+    e.role !== "tool" && e.role !== "file" && e.role !== "thinking" && e.role !== "ui"
     && (copyText.length > 0 || e.role === "user" || e.role === "assistant");
   const reportAiEnabled = usePmChatStore((s) => s.embedFeatures.reportAi);
   const showReport = reportAiEnabled && (e.role === "assistant" || e.role === "image");
@@ -1584,7 +1587,7 @@ function TranscriptRow({
   const linkifyKey = e.text || "";
   useLayoutEffect(() => {
     const el = bubbleRef.current;
-    if (!el || e.streaming) return;
+    if (!el || e.streaming || e.role === "ui") return;
     linkifyLocalPathsInDom(el, folderHint);
   }, [linkifyKey, e.id, e.role, e.streaming, folderHint]);
 
@@ -1754,6 +1757,14 @@ function TranscriptRow({
     body = <ConsentRequestInline entry={e} />;
   } else if (e.role === "ask") {
     body = <AskUserInline entry={e} />;
+  } else if (e.role === "ui") {
+    body = PM_A2UI_ENABLED && e.ui ? (
+      <Suspense fallback={<div className="pm-a2ui-fallback">Loading UI…</div>}>
+        <LazyGenerativeUIInline ui={e.ui} fallback={e.text} entryId={e.id} />
+      </Suspense>
+    ) : (
+      <div className="pm-a2ui-fallback">{e.ui?.fallback || e.text || "(interactive UI)"}</div>
+    );
   } else if (e.role === "user") {
     const refs = e.contextPaths?.filter((x) => x.trim()) ?? [];
     const outs = e.resultPaths?.filter((x) => x.trim()) ?? [];
