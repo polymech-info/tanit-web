@@ -45,8 +45,8 @@ export function ServiceActivity({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="pm-svc-activity">
+      <div className="pm-svc-activity-bar">
         {(["all", "warn", "error"] as const).map((item) => (
           <button
             key={item}

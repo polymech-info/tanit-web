@@ -13,15 +13,21 @@ export type AssistantMdSegment =
 const MERMAID_FENCE_RE = /```(mermaid|mmd)[ \t]*\r?\n([\s\S]*?)```/gi;
 const MERMAID_OPEN_RE = /```(mermaid|mmd)[ \t]*\r?\n([\s\S]*)$/i;
 
-function renderMdHtml(body: string, folderHint?: string): string {
+function renderMdHtml(body: string, folderHint?: string, linkify = true): string {
   ensureMarkdownConfigured();
   if (!body) return "";
   const raw = marked.parse(body) as string;
-  return linkifyLocalPathsInHtml(DOMPurify.sanitize(raw), folderHint);
+  const clean = DOMPurify.sanitize(raw);
+  return linkify ? linkifyLocalPathsInHtml(clean, folderHint) : clean;
 }
 
 /** Parse assistant text into interleaved HTML / mermaid segments. */
-export function splitAssistantMarkdownSegments(text: string, folderHint?: string): AssistantMdSegment[] {
+export function splitAssistantMarkdownSegments(
+  text: string,
+  folderHint?: string,
+  options?: { linkifyLocalPaths?: boolean },
+): AssistantMdSegment[] {
+  const linkify = options?.linkifyLocalPaths !== false;
   const { body } = stripAssistantRunPrefix(text);
   if (!body) return [];
 
@@ -33,7 +39,7 @@ export function splitAssistantMarkdownSegments(text: string, folderHint?: string
   let m: RegExpExecArray | null;
   while ((m = MERMAID_FENCE_RE.exec(body)) !== null) {
     if (m.index > last) {
-      const html = renderMdHtml(body.slice(last, m.index), folderHint);
+      const html = renderMdHtml(body.slice(last, m.index), folderHint, linkify);
       if (html) segments.push({ type: "html", html });
     }
     const chart = (m[2] ?? "").trim();
@@ -54,10 +60,10 @@ export function splitAssistantMarkdownSegments(text: string, folderHint?: string
     if (open && open.index === 0) {
       // Streaming: fence opened but not closed yet — keep as plain code until complete.
       const chart = open[2] ?? "";
-      const html = renderMdHtml("```mermaid\n" + chart, folderHint);
+      const html = renderMdHtml("```mermaid\n" + chart, folderHint, linkify);
       if (html) segments.push({ type: "html", html });
     } else {
-      const html = renderMdHtml(rest, folderHint);
+      const html = renderMdHtml(rest, folderHint, linkify);
       if (html) segments.push({ type: "html", html });
     }
   }

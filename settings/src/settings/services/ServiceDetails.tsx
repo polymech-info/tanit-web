@@ -124,14 +124,14 @@ export function ServiceDetailPane({
 
   return (
     <div className="pm-hg-tab" aria-busy={busy}>
-      <header className="pm-hg-sticky pm-svc-detail-head">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="pm-catalog-detail-title m-0">
+      <header className="pm-svc-detail-head">
+        <div className="pm-svc-detail-head-row">
+          <div className="pm-svc-detail-copy">
+            <h2 className="pm-catalog-detail-title">
               {title}
               {system ? <span className="pm-svc-detail-system"> · {system}</span> : null}
             </h2>
-            <p className={`pm-svc-detail-status is-${phase} m-0 mt-1`}>
+            <p className={`pm-svc-detail-status is-${phase}`}>
               <i className={waiting ? "is-busy" : ""} aria-hidden="true" />
               <span aria-live="polite">{phaseLabel}</span>
               <span className="pm-svc-detail-sep" aria-hidden>·</span>
@@ -139,13 +139,13 @@ export function ServiceDetailPane({
                 {endpoint.label}: {endpoint.value}
               </span>
             </p>
-            <p className="pm-catalog-detail-desc m-0 mt-1">{description}</p>
+            <p className="pm-catalog-detail-desc">{description}</p>
             <ServiceCommand
               tr={tr}
               lines={serviceCommandLines(id, controller.agent, controller.node, controller.mcp, controller.drive)}
             />
           </div>
-          <div className="pm-catalog-detail-actions flex flex-wrap items-center gap-1.5 shrink-0">
+          <div className="pm-svc-detail-actions">
             <button
               type="button"
               className={`btn${primary ? " pm-btn-primary" : ""}`}
@@ -168,9 +168,9 @@ export function ServiceDetailPane({
         <Tabs
           value={tab}
           onValueChange={(value) => onDetailTabChange(value as ServiceDetailTab)}
-          className="flex min-h-0 flex-1 flex-col gap-2"
+          className="pm-svc-detail-tabs"
         >
-          <TabsList className="h-8 w-auto shrink-0 self-start p-0.5">
+          <TabsList className="pm-svc-detail-tablist">
             <TabsTrigger value="config" className="h-7 px-2.5 text-xs">
               {tr.svcTabConfiguration}
             </TabsTrigger>
@@ -181,7 +181,7 @@ export function ServiceDetailPane({
               {tr.svcTabConsole}
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="config" className="mt-0 min-h-0 flex-1 overflow-auto data-[state=inactive]:hidden">
+          <TabsContent value="config" className="pm-svc-detail-body data-[state=inactive]:hidden">
             <ServiceConfiguration
               tr={tr}
               id={id}
@@ -199,10 +199,10 @@ export function ServiceDetailPane({
               onDrive={controller.editDrive}
             />
           </TabsContent>
-          <TabsContent value="activity" className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+          <TabsContent value="activity" className="pm-svc-detail-body is-fill data-[state=inactive]:hidden">
             <ServiceActivity tr={tr} output={output} />
           </TabsContent>
-          <TabsContent value="console" className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+          <TabsContent value="console" className="pm-svc-detail-body is-fill data-[state=inactive]:hidden">
             <ServiceConsole
               tr={tr}
               output={output}
@@ -213,7 +213,7 @@ export function ServiceDetailPane({
           </TabsContent>
         </Tabs>
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="pm-svc-detail-body">
           <ServiceConfiguration
             tr={tr}
             id={id}
@@ -233,17 +233,17 @@ export function ServiceDetailPane({
         </div>
       )}
 
-      {tab === "config" ? (
-        <footer className="mt-auto border-t border-border pt-2.5">
+      {tab === "config" && (dirty || fault) ? (
+        <footer className="pm-svc-detail-foot">
           {dirty ? (
-            <p className="pm-svc-sheet-note m-0">
+            <p className="pm-svc-sheet-note">
               <strong>{tr.svcUnsaved}</strong>
               {configDirty && running ? tr.svcRestartNeeded : null}
             </p>
           ) : null}
-          {fault ? <p className="pm-svc-fault m-0">{fault}</p> : null}
-          <div className="pm-custom-actions mt-0">
-            {dirty ? (
+          {fault ? <p className="pm-svc-fault">{fault}</p> : null}
+          {dirty ? (
+            <div className="pm-svc-detail-foot-actions">
               <button
                 type="button"
                 className="btn"
@@ -255,13 +255,11 @@ export function ServiceDetailPane({
               >
                 {tr.svcDiscard}
               </button>
-            ) : null}
-            {dirty ? (
               <button type="button" className="btn pm-btn-primary" disabled={busy} onClick={() => void save()}>
                 {saveLabel}
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </footer>
       ) : null}
     </div>

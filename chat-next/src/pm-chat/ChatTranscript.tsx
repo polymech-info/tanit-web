@@ -1013,10 +1013,10 @@ function ToolRowActions({ entry }: { entry: ChatEntry }) {
 
 function ToolCallBubble({
   entry,
-  rail,
+  inTimeline,
 }: {
   entry: ChatEntry;
-  rail?: "mid" | "end";
+  inTimeline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const postStop = usePmChatStore((s) => s.postStop);
@@ -1024,11 +1024,10 @@ function ToolCallBubble({
   const text = collapseRepeatedLines(entry.text || "");
   const preview = toolTimelineLabel(text);
   const previewShort = preview.length > 140 ? `${preview.slice(0, 137)}…` : preview;
-  const canExpand = Boolean(text.trim()) && (text.includes("\n") || preview.length > 140);
+  const canExpand = Boolean(text.trim()) && (text.includes("\n") || text.trim().length > preview.length + 12 || preview.length > 140);
   const dur = formatToolDuration(entry.durationMs ?? toolLineMs(text));
   const meta = [entry.toolProvider, entry.toolModel].filter(Boolean).join(" ");
   const hasReplicate = entry.role === "tool" && text.includes(REPLICATE_URL_SUFFIX);
-  const railPad = rail ? "pl-0" : "";
 
   const toggleOpen = () => {
     if (canExpand) setOpen((v) => !v);
@@ -1047,33 +1046,28 @@ function ToolCallBubble({
             toggleOpen();
           }
         }}
-        className={`flex w-full items-center gap-1 py-0 text-left ${railPad}`}
+        className={`pm-tool-tl-row${inTimeline ? "" : " pm-tool-tl-row--solo"}${canExpand ? " cursor-pointer" : ""}`}
       >
-        {rail === "mid" ? <span className="pm-tool-rail" aria-hidden>├</span> : null}
-        {rail === "end" ? <span className="pm-tool-rail" aria-hidden>└</span> : null}
+        <span className={`pm-tool-tl-dot${running ? " pm-tool-tl-dot--run" : ""}`} aria-hidden />
         {canExpand ? (
-          <span className={`text-[10px] text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""}`}>
+          <span className={`text-[9px] leading-none text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""}`}>
             ▶
           </span>
         ) : null}
-        {!open ? (
-          <code className="min-w-0 flex-1 truncate font-mono text-[11px] leading-tight text-slate-700 dark:text-slate-300">
-            {previewShort || "(tool)"}
-          </code>
-        ) : (
-          <span className="min-w-0 flex-1" />
-        )}
+        <span className="min-w-0 flex-1 truncate text-[11px] leading-tight text-slate-700 dark:text-slate-300">
+          {previewShort || "(tool)"}
+        </span>
         {meta ? (
           <span className="shrink-0 text-[10px] text-slate-500">{meta}</span>
         ) : null}
         {dur ? (
-          <span className="shrink-0 text-[10px] text-slate-500">{dur}</span>
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-500">{dur}</span>
         ) : null}
         {running ? <BubbleStopButton onStop={/^\s*speak\b/.test(text) ? composerSpeakStop : postStop} /> : null}
         <ToolRowActions entry={entry} />
       </div>
       {open && canExpand ? (
-        <pre className={`mt-0.5 max-h-60 overflow-y-auto pm-scroll whitespace-pre-wrap break-words font-mono text-[11px] leading-snug text-slate-600 dark:text-slate-400 ${rail ? "pl-5" : "pl-3"}`}>
+        <pre className="pm-tool-detail pm-scroll">
           {hasReplicate ? toolTextWithOptionalReplicateLink(text) : text}
         </pre>
       ) : null}
@@ -1096,6 +1090,9 @@ const TOOL_TIMELINE_LABELS: Record<string, string> = {
   write_file: "Write file",
   file_read: "Read file",
   file_glob: "Find files",
+  file_search: "Search files",
+  file_str_replace: "Edit file",
+  file_delete: "Delete file",
   app_batch: "App actions",
   app_inspect_dump: "Inspect app",
   app_command: "App command",
@@ -1105,11 +1102,19 @@ const TOOL_TIMELINE_LABELS: Record<string, string> = {
 
 function crypticToken(token: string): boolean {
   const bare = token.replace(/^["'`]+|["'`]+$/g, "");
-  return /^[A-Za-z0-9]{6,16}$/.test(bare);
+  if (/^(?:call|toolu|fc)_[A-Za-z0-9_-]{4,}$/.test(bare)) return true;
+  if (bare.length < 6 || bare.length > 24) return false;
+  if (!/^[A-Za-z0-9]+$/.test(bare)) return false;
+  const digits = (bare.match(/\d/g) || []).length;
+  const letters = (bare.match(/[A-Za-z]/g) || []).length;
+  if (digits === 0 || letters === 0) return false;
+  if (/^\d+[a-z]{1,4}$/i.test(bare) || /^[a-z]{2,6}\d{1,3}$/i.test(bare)) return false;
+  return digits >= 2 || (/[a-z]/.test(bare) && /[A-Z]/.test(bare));
 }
 
 function toolTimelineLabel(text: string): string {
-  let raw = (text || "").trim();
+  const firstLine = (text || "").split(/\r?\n/).find((line) => line.trim()) ?? "";
+  let raw = firstLine.trim().replace(/^⚡\s*/, "");
   raw = raw.replace(/\s+\d+ms\b/g, "");
   raw = raw.replace(/\b(ok|failed|done)\b/gi, "");
   raw = raw.replace(/[…]/g, " ").replace(/\.{3,}/g, " ");
@@ -1262,11 +1267,11 @@ function ToolCallTree({ rows, live }: { rows: DisplayRow[]; live?: boolean }) {
       <div ref={treeRef} className="pm-bubble pm-bubble--tool group min-w-0">
         <button
           type="button"
-          className="flex w-full items-center gap-1 py-0 text-left text-[11px] leading-tight text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+          className="flex w-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 py-0.5 text-left text-[11px] leading-tight text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          <span className={`text-[10px] text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""}`}>
+          <span className={`text-[9px] leading-none text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""}`}>
             ▶
           </span>
           <span className="font-mono tabular-nums">
@@ -1285,11 +1290,11 @@ function ToolCallTree({ rows, live }: { rows: DisplayRow[]; live?: boolean }) {
         ) : null}
         {open && !active && !timeline ? (
           <div ref={scrollerRef} className="pm-tool-timeline pm-scroll">
-            {rows.map((row, i) => (
+            {rows.map((row) => (
               <ToolCallBubble
                 key={`${row.entry.id}-${row.sourceIndex}`}
                 entry={row.entry}
-                rail={i === rows.length - 1 ? "end" : "mid"}
+                inTimeline
               />
             ))}
           </div>
@@ -1400,7 +1405,17 @@ function ShellOutputBubble({ entry }: { entry: ChatEntry }) {
   );
 }
 
-function ThinkingCollapsible({ entry }: { entry: ChatEntry }) {
+function thinkingEntryIsLive(entries: ChatEntry[], sourceIndex: number, busy: boolean): boolean {
+  if (!busy) return false;
+  for (let i = sourceIndex + 1; i < entries.length; i += 1) {
+    const r = entries[i].role;
+    if (r === "user") return false;
+    if (r === "assistant" && (entries[i].text || "").trim().length > 0) return false;
+  }
+  return true;
+}
+
+function ThinkingCollapsible({ entry, live }: { entry: ChatEntry; live?: boolean }) {
   const blocks = entry.thinkingBlocks?.length
     ? entry.thinkingBlocks
     : entry.text
@@ -1410,24 +1425,30 @@ function ThinkingCollapsible({ entry }: { entry: ChatEntry }) {
   const preview = last.replace(/\s+/g, " ").trim();
   const previewShort = preview.length > 120 ? `${preview.slice(0, 117)}…` : preview;
   const hasBody = blocks.some((b) => b.trim().length > 0);
-  // Open on first thinking content; stay open while content grows unless the
-  // user collapses. Same stick-to-bottom policy as the transcript pane.
-  const [open, setOpen] = useState(hasBody);
-  const userCollapsedRef = useRef(false);
+  const active = !!live && hasBody;
+  // Auto-open only while actively thinking; auto-collapse once assistant output
+  // starts or the run finishes, unless the user explicitly toggled it.
+  const [open, setOpen] = useState(active);
+  const userToggledRef = useRef(false);
+  const wasActiveRef = useRef(active);
   const bodyRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
   const contentSig = `${blocks.length}:${last.length}:${last.slice(-48)}`;
 
   const setOpenFromUser = (next: boolean) => {
-    userCollapsedRef.current = !next;
+    userToggledRef.current = true;
     setOpen(next);
     if (next) stickToBottomRef.current = true;
   };
 
-  useLayoutEffect(() => {
-    if (!hasBody || userCollapsedRef.current) return;
-    setOpen(true);
-  }, [hasBody]);
+  useEffect(() => {
+    if (active && !userToggledRef.current) {
+      setOpen(true);
+    } else if (!active && wasActiveRef.current && !userToggledRef.current) {
+      setOpen(false);
+    }
+    wasActiveRef.current = active;
+  }, [active]);
 
   useLayoutEffect(() => {
     const el = bodyRef.current;
@@ -1459,16 +1480,19 @@ function ThinkingCollapsible({ entry }: { entry: ChatEntry }) {
             setOpenFromUser(!open);
           }
         }}
-        className="flex w-full items-baseline gap-1.5 py-0.5 text-left"
+        className={`flex w-full items-center gap-1.5 py-0.5 text-left ${hasBody ? "cursor-pointer" : ""}`}
       >
-        <span className={`text-[10px] text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""} ${!hasBody ? "opacity-30" : ""}`}>
+        <span className={`text-[9px] leading-none text-slate-400 transition-transform dark:text-slate-500 ${open ? "rotate-90" : ""} ${!hasBody ? "opacity-30" : ""}`}>
           ▶
         </span>
-        <span className="text-[11px] text-slate-500 dark:text-slate-500">
+        {active ? (
+          <span className="pm-tool-tl-dot pm-tool-tl-dot--run" aria-hidden />
+        ) : null}
+        <span className="shrink-0 text-[11px] leading-tight text-slate-500 dark:text-slate-400">
           Thinking
         </span>
         {blocks.length > 1 ? (
-          <span className="text-[10px] text-slate-400 dark:text-slate-600">×{blocks.length}</span>
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400 dark:text-slate-500">×{blocks.length}</span>
         ) : null}
         {!open && previewShort ? (
           <span className="min-w-0 flex-1 truncate text-[11px] italic text-slate-400 dark:text-slate-500">
@@ -1479,15 +1503,15 @@ function ThinkingCollapsible({ entry }: { entry: ChatEntry }) {
       {open && hasBody ? (
         <div
           ref={bodyRef}
-          className="mt-1 max-h-60 space-y-2 overflow-y-auto pm-scroll pl-4"
+          className="pm-thinking-body pm-scroll"
         >
           {blocks.map((block, i) => (
-            <pre
+            <div
               key={i}
-              className="whitespace-pre-wrap break-words font-sans text-[11px] leading-snug text-slate-500 dark:text-slate-500"
+              className="pm-thinking-block"
             >
               {block}
-            </pre>
+            </div>
           ))}
         </div>
       ) : null}
@@ -1725,7 +1749,7 @@ function TranscriptRow({
   } else if (e.role === "tool" || e.role === "file") {
     body = <ToolCallBubble entry={e} />;
   } else if (e.role === "thinking") {
-    body = <ThinkingCollapsible entry={e} />;
+    body = <ThinkingCollapsible entry={e} live={thinkingEntryIsLive(entries, sourceIndex, busy)} />;
   } else if (e.role === "consent") {
     body = <ConsentRequestInline entry={e} />;
   } else if (e.role === "ask") {

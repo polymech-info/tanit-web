@@ -86,14 +86,17 @@ export function ToolOutputStrip() {
   const maxId = entries.reduce((m, e) => (e.id > m ? e.id : m), 0);
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 border-t border-slate-200/70 bg-slate-50/60 px-2 py-1 dark:border-slate-700/60 dark:bg-surface-dark/60">
+    <div className="flex shrink-0 items-start gap-1.5 border-t border-slate-200/70 bg-slate-50/60 px-2 py-1 dark:border-slate-700/60 dark:bg-surface-dark/60">
       {/* Label */}
-      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      <span className="mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
         Changed
       </span>
 
-      {/* Scrollable chips */}
-      <div className="pm-scroll flex min-w-0 flex-1 gap-1 overflow-x-auto">
+      {/* Wrap chips onto up to four rows, then scroll. */}
+      <div
+        className="pm-scroll flex min-w-0 flex-1 flex-wrap content-start gap-1 overflow-x-hidden overflow-y-auto"
+        style={{ maxHeight: "6.25rem" }}
+      >
         {filePaths.map((p) => (
           <FileChip
             key={p}
@@ -110,7 +113,7 @@ export function ToolOutputStrip() {
         title="Dismiss changed-files strip"
         aria-label="Dismiss changed-files strip"
         onClick={() => setClearedBelowId(maxId)}
-        className="ml-0.5 shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-700/60 dark:hover:text-slate-300"
+        className="mt-0.5 ml-0.5 shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-700/60 dark:hover:text-slate-300"
       >
         <X size={13} strokeWidth={2} aria-hidden />
       </button>

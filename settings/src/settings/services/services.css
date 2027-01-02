@@ -149,15 +149,185 @@ html.dark .pm-svc-tree-phase.is-running { background: #3dba6a; }
 
 .pm-svc-detail {
   min-height: 0;
+  padding: 0.85rem 1rem;
+  scrollbar-gutter: auto;
+}
+
+.pm-svc-detail .pm-hg-tab {
+  gap: 0.75rem;
+}
+
+.pm-svc-detail-head {
+  flex: none;
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--pm-color-border);
+}
+
+.pm-svc-detail-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.pm-svc-detail-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pm-svc-detail-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pm-svc-detail .pm-catalog-detail-title,
+.pm-svc-detail .pm-catalog-detail-desc,
+.pm-svc-detail .pm-svc-detail-status {
+  margin: 0;
+}
+
+.pm-svc-detail .pm-catalog-detail-desc {
+  max-width: 62ch;
+}
+
+.pm-svc-detail-tabs {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pm-svc-detail-tablist {
+  width: auto;
+  height: 2rem;
+  flex: none;
+  align-self: flex-start;
+  padding: 2px;
+}
+
+.pm-svc-detail-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  margin-top: 0;
+  overflow: auto;
+}
+
+.pm-svc-detail-body.is-fill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pm-svc-form {
+  display: flex;
+  max-width: 36rem;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pm-svc-form .pm-custom-editor-subhead {
+  margin: 0.35rem 0 0;
+  padding-top: 0.7rem;
+}
+
+.pm-svc-form > .pm-custom-editor-subhead:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pm-svc-form .pm-row {
+  margin-top: 0;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.pm-svc-form .pm-row > label:first-child {
+  padding-top: 0;
+}
+
+.pm-svc-form .pm-custom-check-field {
+  min-height: 1.75rem;
+}
+
+.pm-svc-form .pm-custom-check-help,
+.pm-svc-form .pm-custom-help {
+  margin-top: 0.15rem;
+}
+
+.pm-svc-form .pm-bound,
+.pm-svc-form .pm-grants-toolbar-hint {
+  margin: 0;
+}
+
+.pm-svc-form .pm-port-pair {
+  align-items: flex-start;
+  gap: 0.55rem 1rem;
+}
+
+.pm-svc-form .pm-port-pair > label {
+  gap: 0.25rem;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.pm-svc-form .pm-svc-advanced {
+  margin-top: 0.15rem;
+}
+
+.pm-svc-form .pm-custom-picker-row {
+  margin-top: 0.4rem;
+}
+
+.pm-svc-detail-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--pm-color-border);
+}
+
+.pm-svc-detail-foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pm-svc-activity {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pm-svc-activity-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .pm-svc-command {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 0.35rem 0.5rem;
-  margin-top: 0.55rem;
-  max-width: 72ch;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.25rem;
+  max-width: 62ch;
 }
 
 .pm-svc-command-label {

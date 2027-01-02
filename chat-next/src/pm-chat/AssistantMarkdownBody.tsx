@@ -3,7 +3,6 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { ChatMermaidBlock } from "./ChatMermaidBlock";
 import { splitAssistantMarkdownSegments } from "./assistantMarkdownSegments";
 import { highlightMarkdownCodeBlocks } from "./highlightChatMarkdown";
-import { stripAssistantRunPrefix } from "./markdownSetup";
 
 type Props = {
   text: string;
@@ -17,8 +16,8 @@ type Props = {
 /**
  * Assistant markdown with stable React mermaid mounts (xblox-style MermaidBlock).
  * Mermaid fences are peeled out so streaming HTML updates do not remount diagrams.
- * While a turn is still streaming, the bubble stays plain text so incomplete
- * markdown and path-link rewrites do not flash on every token.
+ * Markdown renders immediately while streaming; local-path linkification and code
+ * highlighting run once the turn finishes so partial tokens do not flash or thrash.
  */
 export function AssistantMarkdownBody({
   text,
@@ -29,9 +28,8 @@ export function AssistantMarkdownBody({
   "aria-busy": ariaBusy,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const streamBody = useMemo(() => stripAssistantRunPrefix(text).body, [text]);
   const segments = useMemo(
-    () => (streaming ? [] : splitAssistantMarkdownSegments(text, folderHint)),
+    () => splitAssistantMarkdownSegments(text, folderHint, { linkifyLocalPaths: !streaming }),
     [text, folderHint, streaming],
   );
   const highlightKey = useMemo(
@@ -44,19 +42,6 @@ export function AssistantMarkdownBody({
     if (!el || streaming) return;
     void highlightMarkdownCodeBlocks(el);
   }, [highlightKey, streaming]);
-
-  if (streaming) {
-    return (
-      <div
-        ref={rootRef}
-        className={className}
-        aria-live={ariaLive}
-        aria-busy={ariaBusy || undefined}
-      >
-        <div className="whitespace-pre-wrap">{streamBody}</div>
-      </div>
-    );
-  }
 
   return (
     <div

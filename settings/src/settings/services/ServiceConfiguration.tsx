@@ -63,7 +63,7 @@ export function ServiceConfiguration({
       : tr.svcNotActive;
 
   return (
-    <div className="grid max-w-[520px] gap-0.5">
+    <div className="pm-svc-form">
       <EditorSubhead title={tr.svcGeneral} />
       <CheckRow
         label={tr.svcAutostart}
